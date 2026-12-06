@@ -1,5 +1,7 @@
 OpenDiceJS 懒人包 · 使用说明
 
+语言：目前只有简体中文；没有英文界面/文档/i18n。
+
 README / 详细说明在哪：
 - 压缩包根目录：README.md
 - 联机：docs/MULTIPLAYER.md

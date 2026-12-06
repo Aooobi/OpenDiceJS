@@ -4,6 +4,7 @@
   <p><b>零依赖、零构建的 D&amp;D 5e（2014 口径）跑团工具</b><br>
   LLM 地下城主 · 完整战斗规则 · 冒险书与内容包 · 2D/3D 区域图 · AI 插图 · 多人联机</p>
   <p><b>状态：R2 公开构建 + R3 懒人包（本地已打包）</b> —— 源码 + SRD 5.1 + 3 篇演示可跑；Windows 便携 exe 待传 Release。</p>
+  <p><b>语言：简体中文 only</b> —— <b>暂无英文 UI / 文档 / i18n</b>；英文玩家可先用浏览器翻译。 / Simplified Chinese only; no English localization yet.</p>
 </div>
 
 ---
@@ -28,11 +29,24 @@ Windows 上双击 OpenDice.vbs 启动本机服务；也可以直接打开 index.
 > 默认只带 SRD + 3 篇演示；非 SRD 内容通过本机内容包安装，不进仓库。
 > Windows 一键懒人包（exe/zip）已生成，启动/公开树验收通过；**双机联机验收待做**。上传 GitHub Releases 后即可公开下载。源码用户用 OpenDice.vbs 或 node server/server.js。
 
+## 语言支持 / Language
+
+**目前只有简体中文。没有英文本地化。**
+
+- 界面文案、README、docs、演示、错误提示全部是中文；
+- **没有 i18n 框架 / 语言切换**，不是“设置里能切英文”；
+- 英文玩家可以先用浏览器翻译，但 D&amp;D 术语、专有名词可能不准；
+- 欢迎社区以后做 i18n；当前版本不承诺英文支持。
+
+**Language: Simplified Chinese only. There is no English localization yet.**
+The UI, docs, demos, and error messages are Chinese-only; there is no language switcher or i18n framework. Browser translation may help, but D&amp;D terminology may be inaccurate.
+
 ## 现在有什么 / 还缺什么
 
 | 部分 | 状态 | 说明 |
 |---|---|---|
 | 源码（js/css/server/prompts/workflows） | ✅ 本仓库 | 已剔除非 SRD 内容文件 |
+| 语言 / Language | 简体中文 only | 无英文 UI/文档/i18n；见上方“语言支持” |
 | SRD 5.1 原始数据（CC-BY-4.0） | ✅ 本仓库 | content-packs/srd-2014/（322 怪 / 302 法 / 479 物） |
 | 自写演示冒险 3 篇 | ✅ 本仓库 | 1/3/5 级各一篇，共 10 章 |
 | 内容包运行时 | ✅ R1 | data/packs 列表/注册/怪物正文懒加载；安装器/URL 下载 R1.1 |
@@ -359,6 +373,9 @@ OpenDiceJS **没有中央服务器**：每个玩家本地都跑同一个本机�
 
 **Q：为什么 clone 下来不能直接玩？**
 A：这个仓库是预发布源码快照。R2 会补公开 index.html 与 SRD engine；在那之前缺数据装配。
+
+**Q：有英文版吗？**
+A：没有。当前只有简体中文；UI、文档、演示、错误提示都是中文，没有 i18n 框架。英文玩家可以先用浏览器翻译；欢迎以后社区贡献本地化。
 
 **Q：为什么没有《玩家手册》/ 模组/ 怪物图？**
 A：版权与体积。仓库只带 SRD 5.1（CC-BY）与自写演示；其余由玩家本地内容包提供。
