@@ -3,7 +3,7 @@
   <h1>OpenDiceJS</h1>
   <p><b>零依赖、零构建的 D&amp;D 5e（2014 口径）跑团工具</b><br>
   LLM 地下城主 · 完整战斗规则 · 冒险书与内容包 · 2D/3D 区域图 · AI 插图 · 多人联机</p>
-  <p><b>状态：R2 公开构建 + R3 懒人包（本地已打包）</b> —— 源码 + SRD 5.1 + 3 篇演示可跑；Windows 便携 exe 待传 Release。</p>
+  <p><b>状态：R2 公开构建 + R3 懒人包（Pre-release 已发布）</b> —— 源码 + SRD 5.1 + 3 篇演示可跑；Windows 便携 exe 已上传 GitHub Releases。</p>
   <p><b>语言：简体中文 only</b> —— <b>暂无英文 UI / 文档 / i18n</b>；英文玩家可先用浏览器翻译。 / Simplified Chinese only; no English localization yet.</p>
 </div>
 
@@ -27,7 +27,7 @@ Windows 上双击 OpenDice.vbs 启动本机服务；也可以直接打开 index.
 
 > ✅ **R2 公开构建已生成**：index.html + data.js 骨架 + SRD engine 可用。
 > 默认只带 SRD + 3 篇演示；非 SRD 内容通过本机内容包安装，不进仓库。
-> Windows 一键懒人包（exe/zip）已生成，启动/公开树验收通过；**双机联机验收待做**。上传 GitHub Releases 后即可公开下载。源码用户用 OpenDice.vbs 或 node server/server.js。
+> Windows 一键懒人包（exe/zip）已发布到 GitHub Releases（Pre-release），启动/公开树验收通过；**双机联机验收待做**。源码用户用 OpenDice.vbs 或 node server/server.js。
 
 ## 语言支持 / Language
 
@@ -53,7 +53,7 @@ The UI, docs, demos, and error messages are Chinese-only; there is no language s
 | 公开数据装配（data.js 骨架 + SRD engine） | ✅ R2 | 9 种族 / 12 职业 / 12 子职业 / 1 背景 / 327 怪 / 402 物 |
 | 公开 index.html / 一键运行 | ✅ R2 | file:// 可开；OpenDice.vbs / node server/server.js |
 | 公开树测试 / 发布验收 | 🟡 R3 | 已验证主菜单/图鉴/设定；完整验收随 R3 |
-| Windows 懒人包（exe/zip） | 🟡 R3 已打包 | 便携文件夹 + 启动器 + runtime/node.exe；房主/客机同一份；待传 Release |
+| Windows 懒人包（exe/zip） | ✅ R3 Pre-release | 已发布 GitHub Releases；便携文件夹 + 启动器 + runtime/node.exe；房主/客机同一份；双机联机待真机验收 |
 | 5eTools 全量怪物/法术/物品、PHB 全文、模组 | ❌ 不随仓库 | 由玩家本地内容包提供 |
 | 图片/令牌/BGM/音效 | ❌ 不随仓库 | 版权/体积原因；抓取器与规范随代码 |
 | 当前私有开发历史 | ❌ 不随仓库 | 含 260MB 参考正文；见下文“版本迭代” |
