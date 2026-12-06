@@ -213,11 +213,13 @@ The UI, docs, demos, and error messages are Chinese-only; there is no language s
 
 ## 懒人包下载与说明（R3）
 
-正式发布后，懒人包放在 **GitHub Releases**：
+懒人包放在 **GitHub Releases**：
 
-    OpenDiceJS-<版本>-win64.zip
+    OpenDiceJS-lazy-20261206gr513.zip
 
-下载页（发布时填）：<RELEASE_URL>
+下载页：https://github.com/Aooobi/OpenDiceJS/releases/tag/v0.1.0-open
+
+直接下载：https://github.com/Aooobi/OpenDiceJS/releases/download/v0.1.0-open/OpenDiceJS-lazy-20261206gr513.zip
 
 拿到 zip 后先看根目录：
 

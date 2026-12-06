@@ -6,7 +6,7 @@ README / 详细说明在哪：
 - 压缩包根目录：README.md
 - 联机：docs/MULTIPLAYER.md
 - 懒人包/房主/客机：docs/LAZY-PACK.md
-- 下载页：GitHub Releases 的 OpenDiceJS-<版本>-win64.zip（发布时更新这里）
+- 下载页：https://github.com/Aooobi/OpenDiceJS/releases/tag/v0.1.0-open
 
 1. 解压
    把整个 zip 解压到可写目录（例如 游戏目录/OpenDiceJS）。
