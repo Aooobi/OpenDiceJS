@@ -34,8 +34,14 @@ Get-ChildItem -LiteralPath $Source -Force |
   Where-Object { @('.git', '.github', '.gitignore', '.gitattributes', 'data', 'logs', '.run', 'packaging') -notcontains $_.Name } |
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $Target 'app') -Recurse -Force }
 
-Copy-Item -LiteralPath (Join-Path $Source 'README.md') -Destination (Join-Path $Target 'README.md') -Force
+Get-ChildItem -LiteralPath $Source -File -Filter '*.md' | Copy-Item -Destination $Target -Force
+Copy-Item -LiteralPath (Join-Path $Source 'LICENSE') -Destination (Join-Path $Target 'LICENSE') -Force
+Copy-Item -LiteralPath (Join-Path $Source 'NOTICE') -Destination (Join-Path $Target 'NOTICE') -Force
 Copy-Item -LiteralPath (Join-Path $Source '使用说明.txt') -Destination (Join-Path $Target '使用说明.txt') -Force
+Copy-Item -LiteralPath (Join-Path $Source 'docs') -Destination (Join-Path $Target 'docs') -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $Source 'assets') -Destination (Join-Path $Target 'assets') -Recurse -Force
+New-Item -ItemType Directory -Force -Path (Join-Path $Target 'packaging') | Out-Null
+Copy-Item -LiteralPath (Join-Path $Source 'packaging\README.md') -Destination (Join-Path $Target 'packaging\README.md') -Force
 Copy-Item -LiteralPath $Node -Destination (Join-Path $Target 'runtime\node.exe') -Force
 Copy-Item -LiteralPath $exe -Destination (Join-Path $Target 'OpenDiceJS.exe') -Force
 
