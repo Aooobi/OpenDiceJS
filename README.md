@@ -267,7 +267,7 @@ OpenDiceJS **没有中央服务器**：每个玩家本地都跑同一个本机�
 - 同一份包既能当房主也能当客机；服务端已经包含在包里。
 - 单文件 exe（Electron/Tauri/WebView2）不是首选：体积大、要额外工具链，且仍然会把内容解压到临时目录。
 
-详见 [docs/LAZY-PACK.md](docs/LAZY-PACK.md)。
+详见 [docs/LAZY-PACK.md](docs/LAZY-PACK.md)；自行构建见 [packaging/README.md](packaging/README.md)。
 
 ## 内容与许可
 

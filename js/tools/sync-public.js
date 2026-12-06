@@ -53,6 +53,7 @@ function listFiles() {
   ['css', 'server', 'prompts', 'workflows'].forEach(d => { if (fs.existsSync(path.join(ROOT, d))) walk(path.join(ROOT, d), d); });
   walk(path.join(ROOT, 'js'), 'js');
   ['LICENSE', 'NOTICE', '.gitattributes', 'OpenDice.vbs', 'start-servers.bat', 'console.html'].forEach(f => { const p = path.join(ROOT, f); if (fs.existsSync(p)) out.push({ src: p, rel: f }); });
+  ['packaging/OpenDiceJS-Launcher.cs', 'packaging/build-lazy-pack.ps1', 'packaging/README.md'].forEach(f => { const p = path.join(ROOT, f); if (fs.existsSync(p)) out.push({ src: p, rel: f }); });
   if (fs.existsSync(path.join(ROOT, 'content-packs', 'demo-adventures.json'))) out.push({ src: path.join(ROOT, 'content-packs', 'demo-adventures.json'), rel: 'content-packs/demo-adventures.json' });
   if (fs.existsSync(path.join(ROOT, 'assets', 'README.md'))) out.push({ src: path.join(ROOT, 'assets', 'README.md'), rel: 'assets/README.md' });
   if (fs.existsSync(path.join(ROOT, 'assets', 'manifest.example.json'))) out.push({ src: path.join(ROOT, 'assets', 'manifest.example.json'), rel: 'assets/manifest.example.json' });
