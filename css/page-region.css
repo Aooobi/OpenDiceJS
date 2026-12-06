@@ -1,0 +1,486 @@
+/* ==== 区域连通图 · 从 css/style.css 按页拆出（W2-16，2026-11-15） ====
+   只搬不改；加载顺序 = style.css → 本文件 → themes.css/v6-*.css。
+   ⚠ 删除本文件会让对应页面退回基础样式（不报错，但版式会塌）；回滚见 git tag w2-16-before-css。
+   ============================================================ */
+/* ================= 区域连通图（2026-09-23 用户：按 `区域联通参考html/区域联通示意.html` 的图模式重做）
+   取"节点 + 连线 + 侧栏"这套结构；**配色沿用本项目的暖色调**（不照搬参考页的蓝色科幻皮肤）。
+   旧卡片面板的 .reg-* 样式保留（openRegionPanel 仍在，是 travelTo 的回退路径）。 ================= */
+.popup.region-map {
+  width: min(1400px, calc(100vw - 36px));
+  height: min(880px, calc(100vh - 36px));
+  max-height: none;
+}
+.popup.region-map .popupbody { padding: 0; overflow: hidden; display: flex; flex: 1; min-height: 0; }
+.rm-wrap { display: flex; flex: 1; min-width: 0; min-height: 0; gap: 12px; padding: 12px; }
+
+/* ---- 舞台 ---- */
+.rm-stage {
+  position: relative; flex: 1; min-width: 0; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--border);
+  background: radial-gradient(120% 80% at 50% 0%, #202834 0%, #171d25 45%, #12161c 100%);
+  box-shadow: inset 0 0 90px #000000aa;
+}
+.rm-stage::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(120,150,200,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,150,200,.05) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(120% 100% at 50% 40%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(120% 100% at 50% 40%, #000 30%, transparent 85%);
+}
+#rmMap { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+#rmMap.dragging { cursor: grabbing; }
+/* 2026-09-25 用户：「区域点都堆在一起……把节点遍布一个更多的画布上，然后用鼠标拖动预览它」。
+   世界坐标里的拖动 ⇒ 抓取光标 + 拖动时不选中文字（否则会拖出蓝色选区）。 */
+.rm-stage { -webkit-user-select: none; user-select: none; }
+.rm-zoomtools {
+  position: absolute; right: 12px; bottom: 12px; z-index: 6;
+  display: flex; flex-direction: column; gap: 6px; align-items: center;
+}
+.rm-zbtn {
+  width: 32px; height: 32px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--border-dim); background: #1d242ef0; color: var(--text-sub);
+  font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.rm-zbtn:hover { color: var(--gold-bright); border-color: var(--gold); }
+.rm-zbtn.fit { font-size: 14px; }
+/* `⇄` 的"已全显"态（2026-09-25 `gr109`）：金色描边，一眼看出现在画的是全部跨区线 */
+.rm-zbtn.on { color: var(--gold-bright); border-color: var(--gold); }
+.rm-zlv {
+  padding: 3px 6px; border-radius: 7px; font-size: 11px; letter-spacing: .5px;
+  background: #1d242ecc; border: 1px solid var(--border-dim); color: var(--text-dim);
+}
+.rm-star { fill: #9fc4ff; animation: rmTwinkle 4.5s ease-in-out infinite; }
+@keyframes rmTwinkle { 0%, 100% { opacity: .12; } 50% { opacity: .6; } }
+
+/* ---- 大区域底盘（`gr110` 加；`gr112` 从"圆环"改成"片区色块"）----
+   把跨区连线收掉之后，需要**看得见分组**：每个有子区域的大区域画一块紧贴内容的圆角矩形 + 名字 + 成员数。
+   ⚠ 为什么不是圆（`gr110` 的写法）：半径 = 最远子区域 + 46 ⇒ 大片区是一圈巨大的空心虚线，
+   弧线横穿整屏、名字被甩到一百多像素之外、两个圆看着还互相叠——用户这次说的"乱"主要就是它。
+   色块刻意压得很低（fill 3% / 虚线边），只在节点之下做"背景分区"，不抢节点的视觉重量。 */
+.rm-hull { fill: rgba(160, 190, 240, .032); stroke: rgba(160, 190, 240, .2); stroke-width: 1.2; stroke-dasharray: 7 10; }
+.rm-hull-name {
+  font-size: 13px; text-anchor: start; fill: rgba(198, 216, 244, .58);
+  letter-spacing: 1.2px; pointer-events: none;
+  paint-order: stroke; stroke: #12161c; stroke-width: 3px; stroke-linejoin: round;
+}
+.rm-hull-n { fill: rgba(190, 210, 240, .34); font-size: 12px; }
+
+/* ---- 章节区块框（2026-09-25 用户：「按照章节触发解锁顺序分块儿放置」）----
+   布局层把"同一章的大区域"摆成一块，这里把块画出来：包住本章所有地点的圆角框 + 左上角标题。
+   比片区框更淡（它是"更大的分组"），但边线是**实线**——虚线留给片区，一眼分得清两级分组。 */
+.rm-chap { fill: rgba(120, 150, 210, .022); stroke: rgba(140, 170, 225, .16); stroke-width: 1.4; }
+.rm-chap-name {
+  font-size: 14px; text-anchor: start; fill: rgba(206, 222, 246, .66); letter-spacing: 1.6px;
+  pointer-events: none; paint-order: stroke; stroke: #12161c; stroke-width: 3.5px; stroke-linejoin: round;
+}
+.rm-chap-n { fill: rgba(190, 210, 240, .4); font-size: 12px; }
+
+/* ---- 连线 ---- */
+/* `gr112`：原来用 `--border-dim`（#3d4754），在深色底上几乎看不见 —— 片区内部于是变成"一堆悬空的点"，
+   看不出路网。换成淡淡的冷蓝，仍然是背景级对比（不抢节点），但"点和点之间有路"一眼可见。 */
+.rm-edge { fill: none; stroke: rgba(150, 176, 216, .3); stroke-width: 1.4; transition: stroke .25s, stroke-width .25s; }
+/* 2026-09-24 用户第 3 项：`region.links` 交叉连线画成虚线——和主干（from 树边）区分开 */
+.rm-edge.link { stroke-dasharray: 5 7; stroke: var(--text-dim); }
+.rm-edge.link.lit { stroke: var(--gold); }
+/* 2026-09-25（`gr109`→`gr110`）用户第 6 条：跨大区域的连线**默认整条不画**（真书 19 条里有 14 条 >600px，
+   就是用户截图里那些"横穿全图的长线"）——`⇄` 全画时走 `.agg`（成束）/`.far-detail`（逐条），
+   悬停节点或当前区域时那几条走 `.far-detail` + `.lit`。 */
+.rm-edge.agg { stroke-dasharray: 2 8; stroke-width: 1.2; opacity: .38; }
+.rm-edge.far-detail { stroke-dasharray: 6 6; stroke-width: 1.2; opacity: .4; }
+.rm-ew.agg { opacity: .5; }
+.rm-edge.lit { stroke: var(--gold); stroke-width: 2; opacity: .85; }
+/* `gr112`：**当前所在区域**的跨区道路也是 `lit`（默认就画出来，见 `buildEdges`），
+   但它横穿整幅图 ⇒ 满血金色就成了一道激光。这里只对"跨区明细 + lit"这一种组合降调门，
+   悬停节点时那条（簇内）高亮照旧满血。 */
+.rm-edge.far-detail.lit { stroke-width: 1.4; opacity: .5; }
+/* 2026-10-19 布局 v2：数据里**没有任何 from/links** 的节点（图上必然孤立）——
+   视图画一条红色"未接线"告警虚线兜底，绝不静默（它不进 edges，不影响行程/解锁）。 */
+.rm-edge.ghost { stroke: #c0564a; stroke-dasharray: 3 7; opacity: .7; }
+/* 本地层画出的**片区中心**（hub）：比子区域大一圈、名字用亮金，一眼看出"这是这个片区的中心"。 */
+.rm-node.hub .rm-label { fill: var(--gold-bright); letter-spacing: 1px; }
+.rm-node.hub .rm-ring { opacity: .95; }
+/* 2026-10-20 用户第 6 条：父区域彻底不画；子区域层左上角用**大标题**写明是哪一片 */
+.rm-layer-title {
+  position: absolute; left: 16px; top: 54px; z-index: 7; pointer-events: none;
+  font-size: 22px; font-weight: 600; letter-spacing: 1.4px; color: var(--gold-bright);
+  text-shadow: 0 2px 12px rgba(0,0,0,.8);
+}
+.rm-layer-title .lt-sub { font-size: 12px; color: var(--text-sub); letter-spacing: .8px; margin-left: 8px; font-weight: 400; }
+.rm-layer-title .lt-cur { display: block; margin-top: 5px; font-size: 12.5px; color: var(--text-main); letter-spacing: .6px; font-weight: 400; }
+/* 2026-10-21 用户：不再往"片区中心那个看不见的点"汇聚——只经父区域相连的地点，
+   改挂到本片区主路地点上（两端都是真实节点），用一条淡虚线表示"这一跳要经片区中心绕"。 */
+.rm-edge.anchor { fill: none; stroke: rgba(170, 194, 226, .38); stroke-width: 1.3; stroke-dasharray: 3 5; pointer-events: stroke; }
+.rm-edge.anchor:hover { stroke: rgba(201, 161, 90, .7); stroke-dasharray: none; }
+/* 2026-09-28 `gr165` 用户第 2 项：鼠标悬浮某节点 ⇒ 画一条"玩家 → 它"的**最快路线**折线
+   （青色流动虚线）。和"正在走的那条"`.active`（金色流动）刻意分开：
+   金色 = **正在进行**的行进；青色 = **将要走**的候选路线，两条同时出现也分得清。
+   `stroke-dasharray: 12 12`（= 24）与 `rmFlow` 的位移同值 ⇒ 循环无缝。 */
+.rm-stage .rm-route {
+  fill: none; stroke: #6fd3ff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 12 12; animation: rmFlow .9s linear infinite; pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(111, 211, 255, .55));
+}
+.rm-edge.active {
+  stroke: var(--gold-bright); stroke-width: 2.4; stroke-dasharray: 10 14;
+  animation: rmFlow .7s linear infinite; filter: drop-shadow(0 0 6px var(--gold));
+}
+@keyframes rmFlow { to { stroke-dashoffset: -24; } }
+
+/* ---- 节点 ---- */
+.rm-node { cursor: pointer; }
+.rm-node .rm-halo { fill: var(--c); opacity: .07; transition: opacity .3s; }
+.rm-node .rm-base { fill: #12161c; }
+.rm-node .rm-ring { fill: none; stroke: var(--c); stroke-width: 1.6; opacity: .7; transition: .3s; }
+.rm-node .rm-core { fill: var(--c); opacity: .13; transition: .3s; }
+.rm-node .rm-icon { font-size: 17px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.rm-node .rm-label {
+  font-size: 13px; text-anchor: middle; fill: var(--text-sub); pointer-events: none; letter-spacing: .6px;
+  paint-order: stroke; stroke: #12161c; stroke-width: 3.5px; stroke-linejoin: round; transition: fill .3s;
+}
+.rm-node:hover .rm-halo { opacity: .2; }
+/* 2026-09-26 用户第 2 项：**两层不再挤在一个画布** ⇒ 每层都能把节点和字画大：
+   世界层 12 个大区域（字 18px）、本地层一个片区（字 15px）。半径在 region-map.js 里按层定
+   （SVG 的 r 不能用 CSS 设），字号这里按 `.rm-stage.world/.local` 切。 */
+.rm-stage.world .rm-node .rm-label { font-size: 18px; }
+.rm-stage.local .rm-node .rm-label { font-size: 17px; letter-spacing: .6px; }
+.rm-stage.world .rm-node .rm-icon { font-size: 20px; }
+.rm-stage.local .rm-node .rm-icon { font-size: 18px; }
+/* 世界层节点下面那行「子 15 · NPC 40」 */
+.rm-node .rm-sub { font-size: 11px; text-anchor: middle; fill: var(--text-dim); pointer-events: none; letter-spacing: .4px; }
+/* 两层页签（用户点名的"两个导航栏"）+ 本地层的面包屑 */
+.rm-tabs {
+  position: absolute; left: 14px; top: 12px; z-index: 7;
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center; max-width: calc(100% - 28px);
+}
+.rm-tab {
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg-panel); color: var(--text-sub); font-size: 13px; cursor: pointer; transition: all .15s;
+}
+.rm-tab:hover:not(:disabled) { border-color: var(--gold); color: var(--text-main); }
+.rm-tab.on {
+  color: var(--gold-bright); border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(201,161,90,.18), rgba(201,161,90,.06));
+}
+.rm-tab:disabled { opacity: .4; cursor: default; }
+/* 2026-10-20 用户第 12 条：区域搜索（世界层/本地层共用；点结果 = 切层 + 居中 + 开弹窗） */
+.rm-search { position: absolute; right: 14px; top: 12px; width: 236px; z-index: 9; }
+.rm-search input {
+  width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); font-size: 13px;
+}
+.rm-search input:focus { outline: none; border-color: var(--gold); }
+.rm-search-hits {
+  display: none; margin-top: 6px; max-height: 240px; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-panel);
+  box-shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+.rm-search-hit { padding: 8px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--border); }
+.rm-search-hit:last-child { border-bottom: none; }
+.rm-search-hit:hover, .rm-search-hit.active { background: var(--bg-hover); color: var(--gold-bright); }
+.rm-search-empty { padding: 9px 12px; font-size: 12px; color: var(--text-dim); }
+.rm-search-sub { font-size: 11px; color: var(--text-dim); float: right; }
+.rm-crumb {
+  padding: 7px 12px; border-radius: 999px; border: 1px dashed var(--border-dim);
+  background: transparent; color: var(--text-sub); font-size: 12px; cursor: pointer; transition: all .15s;
+}
+.rm-crumb:hover { color: var(--gold); border-color: var(--gold); }
+/* 世界层左侧的剧情/人物卡（2026-09-26 用户第 2 项追加：章节与剧情、NPC 信息放"世界版图"这一侧） */
+.rm-label-sub { float: right; font-size: 11px; color: var(--text-dim); letter-spacing: 0; }
+.rm-linebox { display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow-y: auto; margin-top: 6px; }
+/* 2026-10-20 用户第 8 条：非剧情遭遇用冷色 + 左侧色条，与剧情遭遇区分 */
+.entry-box.ambient { border-left: 3px solid #6f9fc0; }
+.entry-box.ambient .e-n { color: #9fc6e8; }
+/* 2026-10-20 用户第 8 条：这些是"非区域"内容（线索/人物），用冷色与区域信息区分开 */
+.rm-line { font-size: 12px; color: #a9c6e4; line-height: 1.5; display: flex; gap: 6px; align-items: baseline; }
+.rm-line b { color: #cfe3f5; font-weight: 500; }
+.rm-line.got { color: var(--text-main); }
+.rm-line-ic { color: var(--gold); }
+.rm-line-sub { color: var(--text-dim); font-size: 11px; margin-left: auto; text-align: right; }
+/* 2026-09-30 gr192（C4）：世界层人物卡可点（开调查卡） */
+.rm-line-click { cursor: pointer; border-radius: 4px; }
+.rm-line-click:hover { color: var(--gold); }
+.rm-node:hover .rm-label { fill: var(--text-main); }
+.rm-node:hover .rm-ring { opacity: 1; }
+.rm-node.visited .rm-ring { opacity: 1; }
+.rm-node.visited .rm-core { opacity: .2; }
+/* ⚠ `gr112`：0.55 太暗——开局 50/51 个地点都是锁着的，整张图会糊成一片灰（用户说"很乱"）。
+   现在只压到 0.74：仍然一眼看出"没解锁"（虚线环 + 🔒），但名字还读得出来。 */
+.rm-node.locked { opacity: .74; }
+.rm-node.locked .rm-ring { stroke-dasharray: 3 4; }
+.rm-node.focus .rm-ring { stroke-width: 2.8; opacity: 1; }
+.rm-node.focus .rm-halo { opacity: .28; }
+.rm-node.focus .rm-label { fill: var(--text-main); }
+.rm-node.nbr .rm-ring { opacity: .95; }
+.rm-node.current .rm-halo { animation: rmHalo 2.4s ease-in-out infinite; filter: blur(6px); }
+@keyframes rmHalo { 0%, 100% { opacity: .18; } 50% { opacity: .5; } }
+/* ⚠ 白环 + 加粗：与"金撞金"和解的唯一办法是**换颜色**（玩家站在城镇时环和节点同色） */
+.rm-node.current .rm-ring { stroke: #ffffff; stroke-width: 3.4; opacity: 1; }
+.rm-node.current .rm-core { fill: #ffffff; opacity: .3; }
+.rm-node.current .rm-label { fill: var(--gold-bright); }
+#rmNodes.busy .rm-node { pointer-events: none; }
+
+/* ---- 连线上的抵达消耗徽章（2026-09-25 用户第 2 项：连线要显示"走这条要几回合"） ---- */
+.rm-ew circle { fill: #1b222b; stroke: var(--border-dim); stroke-width: 1; opacity: .92; }
+.rm-ew text { font-size: 11px; text-anchor: middle; fill: var(--text-sub); pointer-events: none; }
+.rm-edge.lit + .rm-ew circle, .rm-node.focus ~ .rm-ew circle { stroke: var(--gold); }
+.rm-lcause { display: block; font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+/* ---- 转移消耗确认面板（二级面板：将要经过 + 消耗清单） ---- */
+.tc-wrap { padding: 4px 2px 2px; }
+.tc-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border-dim); }
+.tc-row:last-child { border-bottom: none; }
+.tc-k { flex: 0 0 68px; font-size: 12px; color: var(--text-dim); letter-spacing: 1px; }
+.tc-v { flex: 1; min-width: 0; font-size: 13px; color: var(--text-main); }
+.tc-cost { display: flex; flex-direction: column; gap: 4px; }
+.tc-line b { color: var(--gold-bright); font-size: 14px; }
+.tc-note { color: var(--text-dim); font-size: 11px; margin-left: 4px; }
+.tc-arrow { color: var(--text-dim); margin: 0 4px; }
+.rm-chip.on { color: var(--gold-bright); border-color: var(--gold); }
+/* ---- 玩家标记（2026-09-25 用户：「玩家在哪里的标识还是不够清晰」）----
+   病根：原来只有两圈**金色**细环。而金色是节点配色之一（`town` 类型 / 4 级 / 等级档都是金色），
+   玩家站的又常是城镇 ⇒ **标记淹在自己的环里**。现在三件套：
+     ① `.rm-herepin` 地图针——**形状**识别，不吃颜色（地图通行惯例）；
+     ② 白环（`.rm-pring` + `.rm-node.current .rm-ring`）——全场唯一的白，压住"金撞金"；
+     ③ `.rm-heretag`「你在这里」文字牌——缩小时形状会变小，文字是最后的保险。 */
+.rm-player circle { transform-box: fill-box; transform-origin: center; }
+/* 2026-09-26 用户第 2 项：「你在这里」标记会**挡住区域节点**（但标记很重要，不能删）。两个根因：
+   ① SVG 图形是**可点中的** ⇒ 标记盖住哪个节点，那个节点就点不动（连拖拽平移都从标记上起不来）；
+   ② 针 + 文字牌摞在**节点正上方**、整组 134px 高 ⇒ 正上方那个邻居节点被整块压住。
+   ⇒ ① 整组 `pointer-events: none`：标记只是标识，**永不抢点击**（点击照旧落到它盖住的节点上）；
+      ② 装饰缩到 0.8 且文字牌挪到针头**右侧**（见 region-map.js 的 buildPlayer 注释）。 */
+.rm-player { pointer-events: none; }
+.rm-pring {
+  fill: none; stroke: #ffffff; stroke-width: 2.4; opacity: .95;
+  animation: rmSpin 14s linear infinite;
+}
+@keyframes rmSpin { to { transform: rotate(360deg); } }
+.rm-pglow { fill: none; stroke: #9fe4ff; stroke-width: 2.2; opacity: .9; animation: rmPulse 2.6s ease-out infinite; }
+@keyframes rmPulse { 0% { transform: scale(.75); opacity: .85; } 100% { transform: scale(1.6); opacity: 0; } }
+.rm-herepin .pin { fill: #ff5f7d; stroke: #ffffff; stroke-width: 2; }
+.rm-herepin .dot { fill: #ffffff; }
+.rm-herepin .shadow { fill: #000000; opacity: .35; }
+.rm-heretag line { stroke: #ffffff; stroke-width: 2; }
+.rm-heretag rect { fill: #ffffff; }
+.rm-heretag text {
+  fill: #0d1218; font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-anchor: middle;
+  pointer-events: none;
+}
+/* 缩得太小（< 55%）就收起文字牌：那时字已经糊了，留着只是噪点（判据见 `HERE_TAG_MIN_K`） */
+.rm-stage.zoom-far .rm-heretag { display: none; }
+.rm-burst {
+  fill: none; stroke: var(--gold-bright); stroke-width: 2; transform-box: fill-box; transform-origin: center;
+  animation: rmBurst .95s ease-out forwards;
+}
+@keyframes rmBurst { from { transform: scale(.55); opacity: .95; } to { transform: scale(2.8); opacity: 0; } }
+
+/* ---- 图内二级浮层（前往确认；2026-09-25 用户：「二级面板打开时不要关闭区域连通图」） ----
+   为什么不用 `OD.ui.openOverlay`/`confirmDlg`：那两个函数是**整块重写 `#overlayRoot`** 的单层弹层，
+   而这张图就挂在这个 root 里 ⇒ 弹确认面板 = 把图连 DOM 一起干掉（`isOpen()` 变假、视角也白拖）。
+   所以确认面板做成 `.rm-stage` 内的浮层：盖住画布（半透明遮罩 + 卡片），图仍在下面活着。 */
+.rm-modal { position: absolute; inset: 0; z-index: 7; display: none; }
+.rm-modal.open {
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(8, 11, 16, .58); backdrop-filter: blur(1.5px);
+}
+.rm-tcard {
+  width: min(560px, calc(100% - 40px)); max-height: calc(100% - 40px); overflow-y: auto;
+  padding: 14px 16px 12px; border-radius: 14px;
+  background: linear-gradient(180deg, #232b35f7, #1a2029fa);
+  border: 1px solid var(--border-dim); box-shadow: 0 22px 54px #000000c0;
+}
+.rm-thead { font-size: 15px; color: var(--text-main); letter-spacing: 1px; margin-bottom: 6px; }
+.rm-thead .suffix { font-size: 11px; color: var(--text-dim); margin-left: 8px; letter-spacing: .5px; }
+.rm-tdesc { font-size: 12px; color: var(--text-sub); padding-top: 6px; }
+.rm-tbtns { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; }
+
+/* ---- 舞台内的节点弹窗 ---- */
+.rm-popup {
+  position: absolute; z-index: 5; width: 302px; max-height: min(520px, 74vh); overflow-y: auto;
+  padding: 15px 16px 16px; border-radius: 14px;
+  background: linear-gradient(180deg, #232b35f7, #1a2029fa);
+  border: 1px solid var(--border-dim); box-shadow: 0 18px 44px #000000aa;
+  opacity: 0; transform: scale(.94) translateY(6px); pointer-events: none;
+  transition: opacity .22s ease, transform .26s cubic-bezier(.2, 1.2, .35, 1.15);
+}
+.rm-popup.open { opacity: 1; transform: none; pointer-events: auto; }
+/* 2026-09-30 gr197：弹窗内的清单**必须有高度上限**——否则长清单（旧版把 205 个区域全铺出来）
+   会把弹窗撑成长条、内容溢出到地图上（用户真机截图就是那样）。 */
+.rm-popup .rm-list { max-height: 232px; overflow-y: auto; }
+.rm-phead { display: flex; gap: 11px; align-items: flex-start; }
+.rm-picon {
+  flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; font-size: 18px;
+  background: var(--bg-hover); border: 1px solid var(--c); color: var(--text-main);
+}
+.rm-ptitle { flex: 1; min-width: 0; }
+.rm-ptitle h3 { margin: 0 0 5px; font-size: 16px; letter-spacing: 1.2px; color: var(--text-main); font-weight: 600; }
+.rm-ptags { display: flex; flex-wrap: wrap; gap: 6px; }
+.rm-tag {
+  font-size: 10px; padding: 2px 7px; border-radius: 5px; letter-spacing: .6px;
+  background: var(--bg-item); border: 1px solid var(--border-dim); color: var(--text-sub);
+}
+.rm-tag.ok { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+.rm-pclose {
+  flex: 0 0 auto; width: 24px; height: 24px; line-height: 1; border-radius: 7px; cursor: pointer;
+  background: transparent; border: 1px solid var(--border-dim); color: var(--text-sub); font-size: 15px;
+}
+.rm-pclose:hover { border-color: var(--danger); color: var(--danger); }
+.rm-here {
+  margin-top: 11px; font-size: 11px; letter-spacing: 1.4px; color: var(--gold-bright);
+  padding: 5px 9px; border-radius: 7px; background: var(--gold-bg); border: 1px solid var(--gold-border);
+  display: inline-block;
+}
+.rm-desc { font-size: 12.5px; line-height: 1.78; color: var(--text-sub); margin: 11px 0 0; }
+.rm-sub { font-size: 10.5px; letter-spacing: 2px; color: var(--text-dim); margin: 15px 0 9px; display: flex; align-items: center; gap: 7px; }
+.rm-sub .n { font-size: 9.5px; padding: 1px 6px; border-radius: 5px; letter-spacing: 0; background: var(--bg-item); color: var(--text-sub); }
+.rm-list { display: flex; flex-direction: column; gap: 6px; }
+.rm-link {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border-radius: 10px;
+  cursor: pointer; font-family: inherit; text-align: left; font-size: 12.5px;
+  background: var(--bg-item); border: 1px solid var(--border); color: var(--text-body); transition: .18s;
+}
+/* 2026-09-30 gr197b（用户真机）：「鼠标移到『前往』和 NPC 按钮上，动效有些错位」——
+   原来 hover 时整行 translateX(3px)，按钮连同文字一起横移 ⇒ 看着像「跳了一下」（与容器边缘错位）。
+   改成只变底色/描边，**不位移**。 */
+.rm-link:hover { background: var(--bg-hover); border-color: var(--gold-border); }
+.rm-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; background: var(--c); }
+.rm-lname { flex: 1; letter-spacing: .8px; }
+.rm-lnote { font-size: 10px; color: var(--text-dim); letter-spacing: .4px; }
+.rm-lgo { font-size: 10.5px; color: var(--gold); letter-spacing: .6px; }
+
+/* ---- 侧栏 ---- */
+.rm-side { width: 300px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; overflow: hidden; padding-right: 2px; }
+/* 2026-09-30 gr197b（用户真机）：「本章进度/探索进度依旧在最下面…**放到最上面并固定、独立出来**」——
+   侧栏拆成两段：#rmPinned 固定（探索进度 + 世界层的本章线索，永远看得见），#rmScroll 才滚动（当前所在/行程日志）。 */
+.rm-pinned { flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.rm-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+.rm-card { flex-shrink: 0; padding: 14px 16px; border-radius: 14px; background: var(--bg-item); border: 1px solid var(--border); }
+/* 「当前所在」卡片可点 = 把镜头移回我在这里（与 🎯 同一个动作） */
+.rm-card.clickable { cursor: pointer; transition: border-color .18s, background .18s; }
+.rm-card.clickable:hover { border-color: var(--gold); background: var(--bg-hover); }
+.rm-label { font-size: 10px; letter-spacing: 3px; color: var(--text-dim); margin-bottom: 10px; }
+.rm-curname { font-size: 19px; font-weight: 600; letter-spacing: 1.4px; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+.rm-curname .rm-ic { font-size: 18px; }
+.rm-curmeta { font-size: 11.5px; color: var(--text-sub); margin-top: 6px; letter-spacing: .6px; }
+.rm-exits { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+/* 2026-09-26 用户第 3 项：标签语义从"前往"改成"在地图上定位"，必须在界面上说一句 */
+.rm-exits-hint { font-size: 11px; color: var(--text-dim); margin-top: 10px; letter-spacing: .3px; }
+/* 点标签定位后**闪一下**那个节点（1.4s 后 region-map 自己摘掉类）——否则几十个点里找不到刚说的是哪个 */
+.rm-node.ping .rm-halo { opacity: .34; animation: rmPing 1.4s ease-out 1; }
+@keyframes rmPing {
+  0% { transform: scale(.6); opacity: .45; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.rm-chip {
+  font-size: 11.5px; padding: 5px 10px; border-radius: 8px; cursor: pointer; letter-spacing: .6px;
+  background: var(--bg-panel); border: 1px solid var(--border-dim); color: var(--text-body); transition: .2s;
+}
+.rm-chip::before { content: '● '; color: var(--c); }
+.rm-chip:hover { border-color: var(--gold); color: var(--gold-bright); transform: translateY(-1px); }
+.rm-noexit { font-size: 11.5px; color: var(--text-dim); }
+/* 2026-09-26 用户第 8 项：出口标签**按大区域分层展示**（组头 = 大区域，组内 = 它的子区域标签） */
+.rm-navgrp { flex: 0 0 100%; width: 100%; margin-top: 10px; }
+.rm-navgrp:first-child { margin-top: 4px; }
+.rm-navhead {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .8px;
+  color: var(--text-sub); cursor: pointer; padding: 2px 0 6px;
+  border-bottom: 1px solid var(--border); margin-bottom: 7px;
+}
+.rm-navhead::before { content: '🌍'; font-size: 12px; }
+.rm-navhead:hover { color: var(--gold-bright); }
+.rm-navn { font-size: 10.5px; color: var(--text-dim); }
+.rm-navchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rm-progress { height: 6px; border-radius: 3px; background: var(--bg-panel); overflow: hidden; }
+.rm-bar { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); transition: width .6s cubic-bezier(.4, 1.3, .5, 1); }
+.rm-ptext { font-size: 11.5px; color: var(--text-sub); margin-top: 9px; letter-spacing: .8px; }
+.rm-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); }
+.rm-lg { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-sub); }
+.rm-lg i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.rm-log { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.rm-log li { font-size: 12px; color: var(--text-sub); line-height: 1.6; padding-left: 14px; position: relative; }
+.rm-log li::before { content: ''; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--border-dim); }
+.rm-log li.hl::before { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.rm-log li b { color: var(--text-body); font-weight: 500; }
+.rm-log li.rm-empty::before { display: none; }
+.rm-log li.rm-empty { padding-left: 0; color: var(--text-dim); }
+
+@media (max-width: 1000px) {
+  .rm-wrap { flex-direction: column; }
+  .rm-side { width: auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+  .rm-pinned, .rm-scroll { flex-direction: row; overflow: visible; }
+  .rm-card { min-width: 250px; }
+}
+
+
+.np-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-bottom: 2px; }
+.np-attrs { display: flex; gap: 8px; }
+.np-attr { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--bg-item); border: 1px solid var(--border); border-radius: 8px; padding: 6px 2px; }
+.np-attr b { font-size: 11px; color: var(--text-dim); }
+.np-attr input { width: 56px; text-align: center; padding: 4px; font-size: 15px; }
+.book-right .desc { font-size: 13px; }
+.book-right .pvtext { font-size: 14px; }
+
+.skills { display: flex; gap: 8px; flex-wrap: wrap; }
+.skillchip {
+  padding: 5px 12px; border-radius: 14px; font-size: 12px; cursor: pointer;
+  background: var(--bg-item); border: 1px solid var(--border); color: var(--text-sub); user-select: none;
+}
+.skillchip.on { color: var(--bg-root); background: var(--gold); border-color: var(--gold); font-weight: 600; }
+.hint { font-size: 12px; color: var(--ok); margin-top: 8px; }
+
+/* 队伍角色卡弹层（数据表，emoji 分段——非 JSON 展示） */
+.pc-hero { display: flex; align-items: center; gap: 14px; margin: 4px 0 8px; }
+.pc-big-av { font-size: 36px; line-height: 1; }
+.pc-big-n { font-size: 17px; font-weight: 700; color: var(--text-main); }
+.pc-sub2 { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+.pc-attr { display: inline-block; background: var(--bg-item); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; margin: 2px 4px 2px 0; font-size: 12px; }
+/* 2026-09-01 角色卡熟练项全表（18 技能 + 豁免） */
+/* 2026-09-18 用户④：技能/豁免熟练项**放大加粗**——这些是玩家日常要查的判定词条，比装备更常用。
+   已熟练的再加底色，扫一眼就能看出角色会什么。 */
+.pc-skillgrid { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.pc-skill { font-size: 15px; color: var(--text-body); line-height: 1.5; }
+.pc-skill.on { color: var(--gold); }
+.pc-skill.on { background: rgba(232, 178, 60, .14); border-radius: 5px; padding: 1px 7px; font-weight: 600; }
+.pc-skill b { font-size: 15px; }
+.pc-skill.on b { color: #ffe08a; }
+.pc-skill b { color: var(--text-main); font-weight: 600; }
+.pvhead { font-size: 13px; color: var(--gold); margin: 14px 0 8px; letter-spacing: 2px; }
+.pvrow { font-size: 13px; color: var(--text-body); line-height: 1.9; }
+
+/* 暴击飘字（伤害骰翻倍事件） */
+.crit-tag { position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+  color: var(--gold-bright); font-size: 14px; font-weight: 700; text-shadow: 0 0 8px var(--gold-border);
+  animation: critPop .45s ease-out; pointer-events: none; z-index: 20; white-space: nowrap; }
+@keyframes critPop {
+  0% { opacity: 0; transform: translateX(-50%) scale(1.6); }
+  25% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(1); }
+}
+
+/* 技能条法术位角标（余位/上限，金色小字） */
+.sb-slot { color: var(--gold); font-size: 10px; margin-left: 3px; font-weight: 600; }
+.sb-hits { color: #ffb03c; font-size: 11px; margin-left: 4px; font-weight: 700; }   /* 2026-09-06 多重攻击段数徽记 ×N */
+.skill-btn.disabled .sb-slot { color: var(--danger); }
+
+/* 升级弹层：专长选中高亮 */
+.feat-on { border-color: var(--gold); background: var(--gold-bg); }
+
+
+/* ==== 3D 区域视图（2026-11-21）——只影响区域弹层舞台，不碰其它页 ==== */
+.rm-3d { position: absolute; inset: 0; z-index: 2; display: none; background: #0b1218; }
+.rm-stage.mode3d .rm-3d { display: block; }
+.rm-stage.mode3d #rmMap,
+.rm-stage.mode3d .rm-search,
+.rm-stage.mode3d .rm-zoomtools,
+.rm-stage.mode3d .rm-layer-title,
+.rm-stage.mode3d .rm-popup,
+.rm-stage.mode3d .rm-modal { display: none !important; }
+.rm-3d iframe { width: 100%; height: 100%; border: 0; display: block; background: #0b1218; }
+.rm-3d-empty {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 10px; color: var(--text-sub); text-align: center; padding: 24px;
+}
+.rm-3d-empty b { color: var(--text-main); font-size: 15px; }
+.rm-3d-error { color: var(--danger); font-size: 12px; max-width: 520px; line-height: 1.7; }

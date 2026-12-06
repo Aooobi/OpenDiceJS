@@ -1,0 +1,248 @@
+/* ==== 冒险书 · 从 css/style.css 按页拆出（W2-16，2026-11-15） ====
+   只搬不改；加载顺序 = style.css → 本文件 → themes.css/v6-*.css。
+   ⚠ 删除本文件会让对应页面退回基础样式（不报错，但版式会塌）；回滚见 git tag w2-16-before-css。
+   ============================================================ */
+/* ================= 冒险书：书卡片列表 + 源剧本文本（2026-09-26 用户第 1 项） =================
+   ① 「打开冒险书，不要只用[下拉]打开」⇒ 书做成可点卡片（`.sw-books`），下拉仅作隐藏的状态载体；
+   ② 源剧本文本 = **章节列表（左）+ 纯文本区（右）**，是「🤖 LLM 生成草稿」的唯一来源。 */
+.sw-books { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+/* 冒险书页两栏（2026-09-26 用户：「这些放在左侧去」）：左 = 选书那一整块，右 = 内容（设定/源文本/描述） */
+.sw-wrap { flex: 1; min-height: 0; display: flex; gap: 16px; padding: var(--pad-page); }
+.sw-side { flex: 0 0 318px; align-self: flex-start; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.sw-main { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+/* 粘性导航栏（2026-09-26 用户：「弄成导航栏式」）——三段内容同页，点一下即切 */
+/* 分段控件（2026-10-25）：外框是"槽"，选中项是"抬起的一块"——比整块金渐变更克制、也和按钮体系同源 */
+.sw-nav {
+  position: sticky; top: 0; z-index: 3; display: flex; gap: 3px; padding: 4px;
+  border-radius: var(--r-md); background: var(--bg-left); border: 1px solid var(--border);
+  box-shadow: var(--sh-sm);
+}
+.sw-navbtn {
+  flex: 1; padding: 9px 10px; border-radius: var(--r-sm); cursor: pointer; font-family: inherit;
+  font-size: 13px; letter-spacing: .3px; background: transparent; border: 1px solid transparent;
+  color: var(--text-sub); white-space: nowrap;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.sw-navbtn:hover { color: var(--text-main); background: var(--bg-item); }
+.sw-navbtn.on {
+  color: var(--gold); background: var(--bg-raised);
+  border-color: var(--gold-border); box-shadow: inset 0 -2px 0 var(--gold);
+}
+.sw-sec { display: flex; flex-direction: column; gap: 14px; }
+/* 页内编辑器的底部按钮条（浮层版用的是 `.popupfoot`） */
+/* 2026-09-26 用户第 7 项：「删除 / 另存为… / 💾 保存词条 这三个按钮，因为词条内容过多，
+   直接掉最下面去了，得滑到最下面才能发现」——文档型的**动作条一律吸底**：
+   `position: sticky; bottom: 0` 让它在滚动容器里始终贴在可视区底部（不必滚到底）。
+   ⚠ 必须给不透明背景 + 上边框/阴影，否则滚动内容会从它下面透出来，看着像没吸住。 */
+.book-foot-inline {
+  display: flex; justify-content: flex-end; gap: 8px;
+  position: sticky; bottom: 0; z-index: 6;
+  padding: 10px 0 4px; margin-top: 10px;
+  background: var(--bg-panel); border-top: 1px solid var(--border);
+  box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, .5);
+}
+/* 弹层（`.popupbody` 内）的吸底动作条：存档/读档这类"长列表 + 底部按钮"的弹层专用。
+   `-28px` 横向出血对齐 `.popupbody` 的左右内边距。
+   ⚠ 2026-09-28 用户真机：「取消按钮下面那个面板太高了，存档页面镂空了一小部分」——
+   原来竖向写 `-26px` 想"盖住 `.popupbody` 的下内边距"，但**外边距在内容盒之外、抵消不了容器内边距**
+   ⇒ 按钮下方实打实多出 26px 空白；再加上吸底条自己 `padding-bottom: 26px`，横栏整体偏厚、
+   还把上面的列表挤矮（= 用户看到的"太高了 / 镂空"）。
+   现在：竖向由**吸底条自己的下内边距**收尾（10 / 14），并在"有吸底条"时把 `.popupbody` 的
+   下内边距清零（`:has()`，只影响这类弹层；不支持 `:has()` 的浏览器退回多 14px 留白，不会更糟）。 */
+.popupbody:has(> .ovl-foot) { padding-bottom: 0; }
+.ovl-foot {
+  display: flex; justify-content: flex-end; gap: 8px;
+  position: sticky; bottom: 0; z-index: 6;
+  margin: 10px -28px 0; padding: 10px 28px 14px;
+  background: var(--bg-panel); border-top: 1px solid var(--border);
+  box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, .5);
+}
+.sw-books { flex-direction: column; align-items: stretch; margin: 6px 0 10px; }
+.sw-book { justify-content: space-between; text-align: left; }
+/* 左栏操作按钮 = 两列等宽网格（之前每个 .pvbtn 都带 margin-left:12px ⇒ 第二列起被顶歪） */
+.sw-sidebtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sw-sidebtns > button.pvbtn { margin-left: 0; width: 100%; justify-content: flex-start; }
+.sw-sidebtns > button.pvbtn.gone { display: none; }
+/* 「管理词条」= 这一页最重要的动作（用户：「太不显眼，它很重要，放显眼一些」）：
+   书列表正下方 · 独占一行 · 金色主按钮 · 两行字号（第二行写当前书的统计）。 */
+.sw-manage {
+  display: flex; align-items: center; gap: 11px; width: 100%; margin: 2px 0 6px; cursor: pointer;
+  padding: 11px 13px; border-radius: var(--r-md); font-family: inherit; text-align: left;
+  background: linear-gradient(180deg, rgba(201,161,90,.16), rgba(201,161,90,.05));
+  border: 1px solid var(--gold-border); color: var(--text-main);
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.sw-manage:hover { background: linear-gradient(180deg, rgba(201,161,90,.3), rgba(201,161,90,.12)); border-color: var(--gold-bright); }
+.sw-manage-ic { font-size: 20px; line-height: 1; }
+.sw-manage-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; letter-spacing: .5px; }
+.sw-manage-tx small { font-size: 10.5px; color: var(--text-sub); letter-spacing: .3px; }
+.sw-manage-go { font-size: 16px; color: var(--gold-bright); }
+@media (max-width: 1000px) { .sw-wrap { flex-direction: column; } .sw-side { flex: 0 0 auto; max-height: none; } }
+.sw-book {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 8px 12px; border-radius: 10px; font-size: 13px; font-family: inherit;
+  background: var(--bg-item); border: 1px solid var(--border); color: var(--text-sub);
+  transition: all .16s;
+}
+.sw-book:hover { border-color: var(--gold); color: var(--text-main); }
+.sw-book.on { border-color: var(--gold); color: var(--text-main); background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--gold); }
+.sw-bk-tag { font-size: 10px; padding: 1px 6px; border-radius: 5px; background: var(--bg-hover); color: var(--text-dim); letter-spacing: .5px; }
+.sw-bk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 多选删除（2026-09-26 用户：「让我建太多好删」） */
+.sw-pick { flex: 0 0 auto; font-size: 13px; color: var(--text-dim); }
+.sw-pick.on { color: var(--gold-bright); }
+.sw-pick.off { opacity: .35; }
+.pvbtn.on { border-color: var(--gold); color: var(--gold-bright); }
+
+.src-wrap { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 12px; margin-top: 6px; }
+.src-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.src-list {
+  flex: 1; min-height: 140px; max-height: 420px; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-item); padding: 6px;
+}
+.src-empty { padding: 18px 10px; text-align: center; font-size: 12px; color: var(--text-dim); }
+.src-row {
+  display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 8px; cursor: pointer;
+  font-size: 12.5px; color: var(--text-sub); transition: background .14s;
+}
+.src-row:hover { background: var(--bg-hover); }
+.src-row.on { background: var(--bg-hover); color: var(--text-main); box-shadow: inset 2px 0 0 var(--gold); }
+.src-use { flex: 0 0 auto; font-size: 13px; color: var(--text-dim); }
+.src-use.on { color: var(--gold-bright); }
+.src-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src-chars { flex: 0 0 auto; font-size: 11px; color: var(--text-dim); }
+.src-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 2026-10-30 用户「剧本丢失」：没连上本机服务时，书列表 / 源剧本文本 都要**先说清"数据没丢"**，
+   而不是显示「还没有章节 / 还没有书」（那读起来就是"被删了"）。 */
+.src-warn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+  padding: 9px 11px; border-radius: 10px; font-size: 11.5px; line-height: 1.65;
+  border: 1px solid var(--danger, #e06c75); background: rgba(224, 108, 117, .10); color: var(--text-main);
+}
+.src-warn b { color: var(--danger, #e06c75); }
+.src-warn .src-warn-tx { display: block; }
+.src-warn .pvbtn { align-self: flex-start; }
+/* 拖文件到章节列表上：金色虚线框提示「可以松手了」 */
+.src-side.drop-on, .src-main.drop-on { outline: 2px dashed var(--gold); outline-offset: 3px; border-radius: 10px; }
+.src-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.src-text {
+  width: 100%; min-height: 300px; resize: vertical;
+  background: var(--bg-item); color: var(--text-main); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; font-size: 13px; line-height: 1.7; font-family: inherit;
+}
+.src-text:focus { outline: none; border-color: var(--gold); }
+.pvbtn.primary { border-color: var(--gold); color: var(--gold-bright); }
+@media (max-width: 900px) { .src-wrap { grid-template-columns: minmax(0, 1fr); } }
+
+.bk-wrap { flex: 1; min-height: 0; display: flex; gap: 16px; padding: var(--pad-page); }
+.bk-list {
+  width: 300px; flex: 0 0 auto; overflow-y: auto; padding-right: 4px;
+}
+.bk-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
+  background: var(--bg-item); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: .15s;
+}
+.bk-row:hover { border-color: var(--gold-border); background: var(--bg-hover); }
+.bk-row.on { border-color: var(--gold); background: var(--gold-bg); }
+.bk-ic { font-size: 20px; flex-shrink: 0; }
+.bk-nm { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.bk-sub { font-size: 11.5px; color: var(--text-sub); font-weight: 400; margin-top: 2px; }
+.bk-detail {
+  flex: 1; min-width: 0; overflow-y: auto; padding: 18px 20px;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px;
+}
+.bk-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.bk-title { font-size: 20px; font-weight: 700; color: var(--text-main); }
+.bk-ops { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.bk-sec {
+  font-size: 13px; color: var(--text-sub); letter-spacing: 1px; margin: 16px 0 8px;
+  padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.bk-entries { display: flex; flex-direction: column; gap: 4px; }
+/* 2026-10-25：全景/词条预览里每行是"名字 + 一排标签 + 若干行说明 + 按钮"——
+   原来 nowrap 的 flex 会把长说明挤压到只剩几个字（「人物」两个字被压成一竖排）。
+   现在允许换行，说明类 .hint 独占一整行。 */
+.bk-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--text-body);
+  padding: 3px 0; }
+.bk-entry > .hint { flex: 1 1 100%; color: var(--text-dim); font-size: 12px; line-height: 1.65; }
+.bk-entry > .hint > .pvbtn { margin-left: 0; }
+/* 「＋ 补 NPC」这种"整行只有一颗按钮"的说明块：留在标签行右端，不再独占一行（否则每个区域 3 行） */
+.bk-entry > .hint:has(> .pvbtn:only-child) { flex: 0 0 auto; margin-left: auto; }
+.bk-entry > b { white-space: nowrap; }
+.bk-pools { margin-top: 6px; }
+.bk-poolnav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.bk-poolnav input {
+  flex: 1; min-width: 140px; background: var(--bg-item); border: 1px solid var(--border-dim);
+  color: var(--text-main); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit;
+}
+/* 2026-10-19：怪物池按 CR 分块；下拉是**精确 CR**筛选 */
+.bk-poolnav select {
+  background: var(--bg-item); border: 1px solid var(--border-dim); border-radius: 8px;
+  color: var(--text-main); padding: 7px 8px; font-size: 13px; font-family: inherit; cursor: pointer;
+}
+.bk-cr-group { border-bottom: 1px solid var(--border); }
+.bk-cr-group:last-child { border-bottom: none; }
+.bk-cr-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; background: var(--bg-root); border-bottom: 1px solid var(--border-dim);
+  color: var(--text-sub); font-size: 12px;
+}
+.bk-cr-head b { color: var(--gold, #d0a24c); letter-spacing: .3px; }
+.bk-cr-head .hint { margin-left: auto; color: var(--text-dim); }
+.bk-poollist {
+  max-height: 34vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-root);
+}
+/* 2026-09-26 用户第 10 项：CR 遭遇组（配比区下方） */
+.bk-eslist { border: 1px solid var(--border); border-radius: 8px; background: var(--bg-root); max-height: 28vh; overflow-y: auto; }
+.bk-es { padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.bk-es:last-child { border-bottom: none; }
+.bk-es-h { display: flex; align-items: center; gap: 8px; }
+.bk-es-h b { color: var(--text-main); }
+.bk-es-tag { font-size: 11px; color: var(--text-dim); letter-spacing: .5px; }
+.bk-es-num { font-size: 11px; color: var(--text-dim); min-width: 22px; }   /* 2026-09-26（gr155）：与游戏内 `enc <序号>` 对齐的组序号 */
+.bk-es-h .pvbtn { margin-left: auto; padding: 1px 8px; }
+.bk-es-b { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+.bk-pick {
+  display: flex; align-items: center; gap: 10px; padding: 6px 10px; cursor: pointer;
+  border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.bk-pick:hover { background: var(--bg-hover); }
+.bk-pick input { flex-shrink: 0; }
+.bk-pools .action { margin-top: 10px; width: 100%; }
+
+/* 2026-09-23 角色管理：.chrow 行尾的操作按钮（沿用 editor-book 的 .li-ops 观感）
+   2026-09-24 用户反馈「按钮有点小、文字超了出来」⇒ 曾改成独占一行。
+   2026-10-25 UI 优化：卡片加宽到 1080 后**放回同一行**（原来一排 4 个按钮吊在卡片底部、
+   与角色信息之间空出一大块，看起来像"两张卡叠在一起"）；点击区保持不变小。 */
+.roster-row { cursor: default; flex-wrap: nowrap; padding: 12px 16px; gap: 12px; align-items: center; }
+.roster-row .li-ops { margin-top: 0; gap: 8px; padding-top: 0; border-top: none; }
+.roster-row .li-ops .pvbtn { padding: 6px 13px; font-size: 12.5px; min-width: 0; text-align: center; }
+.chrow .li-ops { margin-top: 0; align-items: center; flex-shrink: 0; }
+.chrow .li-ops .pvbtn { padding: 6px 11px; font-size: 12.5px; white-space: nowrap; }
+button.pvbtn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+
+/* ============ 书封（W5-09 / W2-08，2026-11-15） ============ */
+.sw-book-cover { flex: 0 0 34px; width: 34px; height: 48px; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-panel); }
+.sw-book-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sw-book-hero { display: flex; gap: 14px; align-items: flex-start; margin: 2px 0 8px; }
+.sw-book-hero-cover { flex: 0 0 92px; width: 92px; height: 129px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--sh-sm); background: var(--bg-panel); }
+.sw-book-hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sw-book-hero-meta { flex: 1 1 auto; min-width: 0; }
+.bk-cover { flex: 0 0 48px; width: 48px; height: 68px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-panel); }
+.bk-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 1100px) { .sw-book-hero-cover { flex-basis: 72px; width: 72px; height: 101px; } }
+
+/* W8-06：编辑器场景地形预览 */
+.bf-terr-preview { margin-top: 8px; width: 100%; max-width: 360px; height: 200px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-sunken); overflow: hidden; }
+.bf-terr-preview:empty { display: none; }
+.bf-terr-preview svg { display: block; width: 100%; height: 100%; }
+.bf-terr-preview .terrain-shape { fill: rgba(96,74,50,.4); stroke: rgba(180,150,100,.6); }
+.bf-terr-preview .terrain-shape.difficult { fill: rgba(201,161,90,.25); stroke: rgba(201,161,90,.75); stroke-dasharray: 3 3; }
+.bf-terr-preview .terrain-debug { display: none; }
+
+/* W5-10：书库列表懒渲染（100 本时只画视口内的行；封面另有 loading=lazy） */
+.bk-row { content-visibility: auto; contain-intrinsic-size: 64px 64px; }
+
+/* W5-10：书详情词条/遭遇行也懒渲染 */
+.bk-entry, .bk-es { content-visibility: auto; contain-intrinsic-size: 48px 40px; }

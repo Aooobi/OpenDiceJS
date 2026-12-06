@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh" data-v6="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenDice · 本机服务控制台</title>
+<link rel="stylesheet" href="css/style.css?v=20261115gr483">
+<link rel="stylesheet" href="css/tokens.css?v=20261115gr483">
+<link rel="stylesheet" href="css/console.css?v=20261115gr483">
+</head>
+<body>
+<header>
+  <h1>🖥 OpenDice 本机服务控制台</h1>
+  <span class="pill" id="stState">连接中…</span>
+  <span class="pill" id="stPort">端口 —</span>
+  <span class="pill" id="stSession">会话 —</span>
+  <span class="sp"></span>
+  <span class="pill" id="stClients">客户端 —</span>
+  <span class="pill" id="stDisk">磁盘 —</span>
+</header>
+<main>
+  <aside>
+    <h2>会话</h2>
+    <select id="selSession"></select>
+    <h2>范围</h2>
+    <select id="selMode">
+      <option value="game">本局（从最近一次游戏开始）</option>
+      <option value="all">本服务器全部</option>
+    </select>
+    <h2>来源</h2>
+    <div class="chips" id="chips"></div>
+    <h2>筛选</h2>
+    <input id="q" placeholder="搜索关键字…">
+    <label class="chk"><input type="checkbox" id="simple"> 简档（只看错误 / 传输）</label>
+    <h2>说明</h2>
+    <div style="color:var(--dim);font-size:11.5px;line-height:1.7">
+      日志由本机服务常驻记录；本页默认不自动打开。中途打开会从“本局开始”读起。
+    </div>
+  </aside>
+  <section id="logwrap">
+    <div id="bar">
+      <button id="btnReload">↻ 重新加载</button>
+      <button id="btnPause">⏸ 暂停滚动</button>
+      <button id="btnClear">🧹 清屏（仅视图）</button>
+      <button id="btnCopy">⧉ 复制</button>
+      <button id="btnDownload">⤓ 下载</button>
+      <span class="sp"></span>
+      <span class="pill" id="stCount">0 条</span>
+      <span class="pill" id="stFollow">跟随中</span>
+    </div>
+    <div id="logs"><div id="empty">正在读取…</div></div>
+  </section>
+</main>
+<footer>
+  <span id="ftConn">未连接</span>
+  <span id="ftInfo"></span>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { base: '', token: '', port: 0, session: '', mode: 'game', tag: 'all', q: '', simple: false,
+    paused: false, lastSeq: 0, entries: [], es: null, clientId: '', hb: null, online: false };
+  var TAGS = [['all','全部'],['server','服务'],['room','房间'],['http','HTTP'],['data','数据'],['music','BGM'],
+    ['llm','LLM'],['client','客户端'],['game','本局'],['transfer','传输'],['error','错误']];
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1024 * 1024 * 1024) return (n / 1024 / 1024 / 1024).toFixed(1) + ' GB';
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtTime(ts) {
+    try { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+    catch (e) { return ''; }
+  }
+  function setPill(id, text, cls) {
+    var el = $(id); if (!el) return; el.textContent = text;
+    el.className = 'pill' + (cls ? ' ' + cls : '');
+  }
+  function setOnline(ok, why) {
+    state.online = !!ok;
+    setPill('stState', ok ? '运行中' : '离线', ok ? 'ok' : 'bad');
+    $('ftConn').textContent = ok ? '已连接本机服务' : ('未连接本机服务' + (why ? '：' + why : ''));
+  }
+  function api(path, opts) {
+    var o = opts || {};
+    o.headers = Object.assign({}, o.headers || {});
+    if (state.token) o.headers['X-OD-Token'] = state.token;
+    return fetch(state.base + path, o);
+  }
+  function probe(port) {
+    return fetch('http://127.0.0.1:' + port + '/api/app/$ping', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return (j && j.ok) ? j : null; })
+      .catch(function () { return null; });
+  }
+  function resolveBase() {
+    var q = new URLSearchParams(location.search || '');
+    if (location.protocol === 'http:' && location.host) {
+      state.base = location.origin;
+      return fetch('/api/app/$ping', { cache: 'no-store' }).then(function (r) { return r.json(); });
+    }
+    var qp = parseInt(q.get('port') || '0', 10);
+    var ports = qp ? [qp] : [7788,7789,7790,7791,7792,7793,7794,7795,7796,7797,
+      7798,7799,7800,7801,7802,7803,7804,7805,7806,7807];
+    return Promise.all(ports.map(probe)).then(function (rs) {
+      var hit = null;
+      for (var i = 0; i < rs.length; i++) { if (rs[i]) { hit = rs[i]; break; } }
+      if (!hit) throw new Error('not-running');
+      state.base = 'http://127.0.0.1:' + hit.port;
+      return hit;
+    });
+  }
+  function hello() {
+    try {
+      api('/api/app/$hello', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: state.clientId, kind: 'console' }) }).catch(function () {});
+    } catch (e) {}
+    if (state.hb) clearInterval(state.hb);
+    state.hb = setInterval(function () {
+      try {
+        api('/api/app/$heartbeat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId: state.clientId }) }).catch(function () {});
+      } catch (e) {}
+    }, 15000);
+    try {
+      window.addEventListener('pagehide', function () {
+        try {
+          api('/api/app/$bye', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clientId: state.clientId }) }).catch(function () {});
+        } catch (e) {}
+      });
+    } catch (e) {}
+  }
+  function statusRefresh() {
+    if (!state.online) return;
+    api('/api/app/$status').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.ok) return;
+      setPill('stClients', '客户端 ' + ((j.clients || []).length));
+      setPill('stDisk', '磁盘剩余 ' + fmtBytes(j.diskFree));
+      $('ftInfo').textContent = '数据 ' + (j.root || '') + ' · 占用 ' + fmtBytes(j.dataBytes) + ' · 版本 ' + (j.version || '');
+      if (j.closing) setOnline(false, '正在关闭');
+    }).catch(function () {});
+  }
+  function fillSessions(list, current) {
+    var sel = $('selSession');
+    sel.innerHTML = '';
+    (list || []).forEach(function (s) {
+      var o = document.createElement('option');
+      o.value = s.session;
+      o.textContent = s.session + (s.current ? '（当前）' : '') + ' · ' + fmtBytes(s.bytes) + ' · ' + s.files + ' 卷';
+      sel.appendChild(o);
+    });
+    if (!sel.options.length) {
+      var o0 = document.createElement('option'); o0.value = current || ''; o0.textContent = current || '（无会话）'; sel.appendChild(o0);
+    }
+    sel.value = state.session || current;
+  }
+  function match(rec) {
+    if (state.simple && rec.level !== 'error' && rec.tag !== 'transfer') return false;
+    if (state.tag === 'error') { if (rec.level !== 'error') return false; }
+    else if (state.tag !== 'all' && rec.tag !== state.tag) return false;
+    if (state.q) {
+      var q = state.q.toLowerCase();
+      var s = (rec.text || '') + ' ' + (rec.tag || '') + ' ' + JSON.stringify(rec.meta || {});
+      if (s.toLowerCase().indexOf(q) < 0) return false;
+    }
+    return true;
+  }
+  function line(rec) {
+    var el = document.createElement('div');
+    el.className = 'ln ' + (rec.level || 'info') + ' tag-' + (rec.tag || 'server');
+    var t = document.createElement('span'); t.className = 't'; t.textContent = fmtTime(rec.ts);
+    var b = document.createElement('span'); b.className = 'b'; b.textContent = rec.tag || 'server';
+    var x = document.createElement('span'); x.className = 'x';
+    var text = String(rec.text == null ? '' : rec.text);
+    if (text.length > 1500 || (text.split('\n').length > 6)) {
+      var d = document.createElement('details'); d.className = 'long';
+      var sm = document.createElement('summary'); sm.textContent = text.slice(0, 300) + '…（' + text.length + ' 字，点击展开）';
+      var pre = document.createElement('pre'); pre.textContent = text;
+      d.appendChild(sm); d.appendChild(pre); x.appendChild(d);
+    } else {
+      x.textContent = text;
+    }
+    el.appendChild(t); el.appendChild(b); el.appendChild(x);
+    return el;
+  }
+  function render() {
+    var box = $('logs');
+    var list = state.entries.filter(match);
+    box.innerHTML = '';
+    if (!list.length) { var e = document.createElement('div'); e.id = 'empty'; e.textContent = '（没有符合条件的日志）'; box.appendChild(e); }
+    else { var frag = document.createDocumentFragment(); list.forEach(function (r) { frag.appendChild(line(r)); }); box.appendChild(frag); }
+    setPill('stCount', list.length + ' 条');
+  }
+  function append(rec) {
+    state.entries.push(rec);
+    if (!match(rec)) return;
+    var box = $('logs');
+    if (box.querySelector('#empty')) box.innerHTML = '';
+    box.appendChild(line(rec));
+    if (!state.paused) box.scrollTop = box.scrollHeight;
+    setPill('stCount', state.entries.filter(match).length + ' 条');
+  }
+  function loadHistory() {
+    var sid = encodeURIComponent(state.session || '');
+    var offset = 0, limit = 2000, guard = 0;
+    state.entries = []; state.lastSeq = 0;
+    $('logs').innerHTML = '<div id="empty">正在读取' + (state.mode === 'game' ? '本局' : '本服务器全部') + '日志…</div>';
+    function one() {
+      if (guard++ > 30) return Promise.resolve();
+      return api('/api/logs/$history?session=' + sid + '&from=' + state.mode + '&offset=' + offset + '&limit=' + limit)
+        .then(function (r) { if (!r.ok) throw new Error('history'); return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) throw new Error((j && j.reason) || 'history');
+          (j.entries || []).forEach(function (e) { state.entries.push(e); state.lastSeq = Math.max(state.lastSeq, e.seq || 0); });
+          var got = (j.entries || []).length;
+          var start = j.start || 0;
+          var total = j.total || 0;
+          if (!got || start + offset + got >= total) return;
+          offset += got;
+          return one();
+        });
+    }
+    return one().then(function () {
+      render();
+      var box = $('logs'); box.scrollTop = box.scrollHeight;
+      setPill('stCount', state.entries.filter(match).length + ' 条');
+      startStream();
+    }).catch(function (e) {
+      $('logs').innerHTML = '<div id="empty">读取历史失败：' + String(e && e.message || e) + '</div>';
+      setOnline(false, '读取历史失败');
+    });
+  }
+  function startStream() {
+    if (state.es) { try { state.es.close(); } catch (e) {} state.es = null; }
+    try { if (new URLSearchParams(location.search || '').get('nostream') === '1') return; } catch (e) {}
+    if (!state.online || typeof EventSource === 'undefined') return;
+    var url = state.base + '/api/logs/stream?since=' + state.lastSeq + '&token=' + encodeURIComponent(state.token);
+    try {
+      var es = new EventSource(url);
+      state.es = es;
+      es.onopen = function () { setOnline(true); setPill('stFollow', '跟随中', 'ok'); };
+      es.onmessage = function (ev) {
+        try {
+          var rec = JSON.parse(ev.data);
+          if (rec && rec.seq > state.lastSeq) {
+            state.lastSeq = rec.seq;
+            append(rec);
+          }
+        } catch (e) {}
+      };
+      es.onerror = function () {
+        setPill('stFollow', '重连中…', 'bad');
+        if (es.readyState === 2) setOnline(false, 'SSE 断开');
+      };
+    } catch (e) { setOnline(false, 'SSE 无法启动'); }
+  }
+  function bind() {
+    var chips = $('chips');
+    TAGS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (p[0] === 'all' ? ' on' : '');
+      b.textContent = p[1];
+      b.onclick = function () {
+        state.tag = p[0];
+        Array.prototype.forEach.call(chips.querySelectorAll('.chip'), function (c) { c.classList.remove('on'); });
+        b.classList.add('on');
+        render();
+      };
+      chips.appendChild(b);
+    });
+    $('selMode').onchange = function () { state.mode = $('selMode').value; loadHistory(); };
+    $('selSession').onchange = function () {
+      state.session = $('selSession').value;
+      loadHistory();
+    };
+    $('q').oninput = function () { state.q = $('q').value.trim(); render(); };
+    $('simple').onchange = function () { state.simple = $('simple').checked; render(); };
+    $('btnReload').onclick = function () { init(true); };
+    $('btnPause').onclick = function () {
+      state.paused = !state.paused;
+      $('btnPause').textContent = state.paused ? '▶ 继续滚动' : '⏸ 暂停滚动';
+      setPill('stFollow', state.paused ? '已暂停' : '跟随中', state.paused ? '' : 'ok');
+    };
+    $('btnClear').onclick = function () { state.entries = []; render(); };
+    $('btnCopy').onclick = function () {
+      var text = state.entries.filter(match).map(function (r) { return '[' + fmtTime(r.ts) + '] [' + r.tag + '] ' + r.text; }).join('\n');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+        else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      } catch (e) {}
+    };
+    $('btnDownload').onclick = function () {
+      var text = state.entries.filter(match).map(function (r) { return JSON.stringify(r); }).join('\n');
+      var blob = new Blob([text], { type: 'application/x-ndjson' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'opendice-console-' + (state.session || 'log') + '.jsonl'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    };
+  }
+  function init(force) {
+    if (state.es) { try { state.es.close(); } catch (e) {} state.es = null; }
+    if (state.hb) { clearInterval(state.hb); state.hb = null; }
+    state.clientId = state.clientId || ('console-' + Date.now().toString(36));
+    setOnline(false, '连接中');
+    return resolveBase().then(function (ping) {
+      if (!ping || !ping.ok) throw new Error('服务未响应');
+      state.token = ping.token || '';
+      state.port = ping.port || 0;
+      state.session = ping.session || '';
+      setOnline(true);
+      setPill('stPort', '端口 ' + state.port);
+      setPill('stSession', '会话 ' + state.session);
+      hello();
+      statusRefresh();
+      return api('/api/logs/$sessions').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        fillSessions((j && j.sessions) || [], state.session);
+        return loadHistory();
+      });
+    }).catch(function (e) {
+      setOnline(false, String(e && e.message || e));
+      $('logs').innerHTML = '<div id="empty">未连接本机服务。请先双击 <b>OpenDice.vbs</b>（或 start-servers.bat），再点「重新加载」。' +
+        (location.protocol === 'file:' ? '<br>本页也可以带 <code>?port=端口</code> 打开。' : '') + '</div>';
+      setPill('stCount', '0 条');
+    });
+  }
+  bind();
+  init(false);
+  setInterval(statusRefresh, 5000);
+  setInterval(function () { if (!state.online) init(false); }, 30000);
+})();
+</script>
+</body>
+</html>

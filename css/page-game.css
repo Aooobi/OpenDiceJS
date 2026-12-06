@@ -1,0 +1,527 @@
+/* ==== 冒险界面 / 游戏内面板 · 从 css/style.css 按页拆出（W2-16，2026-11-15） ====
+   只搬不改；加载顺序 = style.css → 本文件 → themes.css/v6-*.css。
+   ⚠ 删除本文件会让对应页面退回基础样式（不报错，但版式会塌）；回滚见 git tag w2-16-before-css。
+   ============================================================ */
+/* ================= 游戏界面（LLM 聊天） ================= */
+.game-top {
+  height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--pad-page); background: var(--bg-panel); border-bottom: 1px solid var(--border);
+}
+.gt-info { display: flex; align-items: center; gap: 14px; }
+.gt-script { font-size: 15px; font-weight: 600; color: var(--gold); }
+.gt-world { font-size: 12px; color: var(--text-sub); }
+/* 2026-10-02 用户第 9 项：移动力徽章（战斗顶栏）——"移动力剩余在最上面，不够明显"：
+   数字放大 + 按比例的进度条；低于一半转琥珀、用完转红；非本方回合/战斗结束隐藏（由 battle.js 控制 display） */
+.mv-chip { display: inline-flex; align-items: center; gap: 7px; margin-left: 10px; padding: 2px 10px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--bg-item);
+  font-size: 13px; color: var(--text-main); vertical-align: middle; }
+.mv-chip .mv-n { font-weight: 700; letter-spacing: .3px; }
+.mv-chip .mv-n i { font-style: normal; font-weight: 400; color: var(--text-sub); }
+.mv-chip .mv-bar { width: 54px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.mv-chip .mv-bar i { display: block; height: 100%; background: var(--ok); transition: width .18s ease; }
+.mv-chip.low { border-color: var(--gold-border); background: var(--gold-bg); color: var(--gold); }
+.mv-chip.low .mv-bar i { background: var(--gold); }
+.mv-chip.out { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+.mv-chip.out .mv-bar i { background: var(--danger); }
+.gt-btns { display: flex; gap: 8px; align-items: center; }
+/* 2026-09-18 用户②：冒险界面顶栏的 AI 队友开关（插在「‖ 菜单」左边）。
+   "点击没反应"多半是**没有任何视觉反馈**——这里补 hover / 按下 / 开启三态。
+   开启态用绿色描边 + 圆点，和「🤖 自动 / 手动」文字双通道提示（不只靠文字）。 */
+#btnGameAiAuto { display: inline-flex; align-items: center; gap: 5px; }
+#btnGameAiAuto:hover { border-color: var(--gold); color: var(--gold); }
+#btnGameAiAuto:active { transform: translateY(1px); }
+#btnGameAiAuto.on { border-color: #6fce8a; color: #9ff0b4; }
+#btnGameAiAuto.on::after {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: #6fce8a; box-shadow: 0 0 6px rgba(111, 206, 138, .9);
+}
+#btnGameAiAuto:not(.on)::after {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255, 255, 255, .25);
+}
+.game-body { flex: 1; display: flex; overflow: hidden; }
+.chat-col { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; position: relative; }
+/* 2026-11-21 AI 图聊天背景：独立图层，不覆盖玩家手动的 game-bg-img。 */
+.chat-col > .art-chat-bg { position:absolute; inset:0; z-index:0; pointer-events:none; background-size:cover; background-position:center;
+  background-repeat:no-repeat; opacity:0; transition:opacity .35s ease; filter:saturate(.92); }
+.chat-col > .art-chat-bg.on { opacity:var(--art-chat-bg-opacity,.45); }
+.chat-col > .chat-log, .chat-col > .stage-bar, .chat-col > .chat-input { position:relative; z-index:1; }
+.chat-log { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+.msg {
+  max-width: 74%; padding: 11px 15px; border-radius: var(--r-md); font-size: 14px; line-height: 1.75;
+  white-space: pre-wrap; word-break: break-word; box-shadow: var(--sh-sm);
+}
+.msg.dm { align-self: flex-start; background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-body);
+  border-top-left-radius: var(--r-xs); }
+.msg.player { align-self: flex-end; background: var(--gold-bg); border: 1px solid var(--gold-border); color: var(--text-main);
+  border-top-right-radius: var(--r-xs); }
+.msg .m-name { font-size: 11px; color: var(--gold); margin-bottom: 4px; }
+.msg.player .m-name { color: var(--text-sub); }
+.sysline {
+  align-self: center; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-sub); background: rgba(35, 43, 53, .72);
+  border: 1px solid var(--border-soft); border-radius: var(--r-pill); padding: 5px 14px;
+  max-width: 92%;
+}
+.sysline.clue { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+.sysline.warn { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+.sysline.item { color: var(--gold); border-color: var(--gold-border); background: var(--gold-bg); }
+/* 2026-09-26（gr155）用户真机：「enc 清单横着排、聊天界面放不下、看不到序号」。
+   真根因：`.sysline` 是 `inline-flex` 单行胶囊——里面写 `<br>` **不会换行**（flex 里 `<br>` 只是个 0 宽 item），
+   整份清单被铺成一整行；又因为 `align-self:center`，溢出的一行**左右两端一起被裁掉**（序号就在左边）。
+   这个变体改回普通块级、左对齐、撑满宽度 + 每行一个 `<div class="enc-row">`。 */
+.sysline.blockline {
+  display: block; align-self: stretch; text-align: left;
+  border-radius: 8px; padding: 8px 12px; line-height: 1.75; white-space: normal;
+}
+.sysline.blockline .enc-row { display: block; padding: 1px 0; }
+.sysline.blockline .enc-num { display: inline-block; min-width: 20px; color: var(--text-main); font-weight: 700; }
+.chat-input {
+  flex-shrink: 0; display: flex; gap: 12px; padding: 12px 24px 16px;
+  background: var(--bg-panel); border-top: 1px solid var(--border);
+  position: relative;   /* cheat-hint 定位锚点（2026-08-23 作弊指令提示列表） */
+}
+/* 阶段条（2026-08-26 阶段合并式 API：一轮互动 = 一个阶段——暂存 → 收敛 → 合并请求） */
+.stage-bar {
+  flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 6px 24px;
+  background: var(--bg-panel); border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--text-sub);
+}
+.stage-bar .stage-pending { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); }
+.stage-bar .stage-pending::before { content: '📥 '; }
+.chat-input textarea { flex: 1; }
+.chat-input .cheat-hint {
+  position: absolute; left: 24px; right: 24px; bottom: calc(100% + 4px);
+  max-height: 220px; overflow-y: auto; z-index: 15;   /* 2026-08-23：降至弹层遮罩（20）之下——升级界面不被盖住 */
+  background: var(--bg-panel); border: 1px solid var(--gold-border); border-radius: 10px;
+  box-shadow: 0 -4px 16px rgba(0,0,0,.35);
+}
+.chat-input .cheat-hint .ch-title {
+  padding: 6px 12px 2px; font-size: 11px; color: var(--gold); border-bottom: 1px dashed var(--border);
+}
+.chat-input .cheat-hint .ch-item {
+  display: flex; gap: 10px; align-items: baseline; padding: 7px 12px; cursor: pointer;
+}
+.chat-input .cheat-hint .ch-item:hover { background: var(--bg-item); }
+.chat-input .cheat-hint .ch-cmd { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-body); white-space: nowrap; }
+.chat-input .cheat-hint .ch-cmd em { color: var(--gold); font-style: normal; }
+.chat-input .cheat-hint .ch-desc { font-size: 11px; color: var(--text-sub); }
+
+/* 升级弹层专长区（2026-08-23：矩形小按钮网格 + 悬浮信息 + 二级选择面板） */
+.feat-list { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; padding: 2px; }
+.feat-row { display: flex; flex-direction: column; gap: 1px; padding: 3px 8px; border-radius: 5px; cursor: pointer;
+  border: 1px solid transparent; }
+.feat-row:hover { background: var(--bg-hover); }
+.feat-row.on { border-color: var(--gold); background: var(--gold-bg); }
+.feat-row .feat-name { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.feat-row .feat-name .feat-tag { font-size: 9px; color: var(--gold); font-weight: 400; }
+.feat-row .feat-sub { font-size: 10.5px; color: var(--text-sub); line-height: 1.35; }
+.feat-pick { margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--gold-border); border-radius: 8px;
+  background: var(--bg-item); }
+.feat-pick .listhead { margin-bottom: 4px; }
+.side-col { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg-left); transition: width .2s ease; }
+.side-col.left { border-right: 1px solid var(--border); }
+.side-col.right { border-left: 1px solid var(--border); }
+.side-col.folded { width: 18px; }
+.side-col.folded .side-tabs, .side-col.folded .side-content { display: none; }
+.side-col.folded .side-fold { writing-mode: vertical-rl; padding: 6px 2px; }
+.side-head { display: flex; align-items: center; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.side-col.right .side-head { flex-direction: row-reverse; }
+.side-fold { border: none; background: transparent; color: var(--text-dim); font-size: 12px;
+  padding: 10px 8px; cursor: pointer; flex-shrink: 0; }
+.side-fold:hover { color: var(--gold); }
+.side-tabs { display: flex; flex: 1; }
+.side-tab {
+  flex: 1; padding: 10px 4px; text-align: center; font-size: 13px; cursor: pointer;
+  color: var(--text-sub); border-bottom: 2px solid transparent; transition: all .15s;
+}
+.side-tab:hover { color: var(--text-main); }
+.side-tab.on { color: var(--gold); border-bottom-color: var(--gold); }
+.side-content { flex: 1; overflow-y: auto; padding: 14px; }
+
+/* 背包/法术：正方形小格子网格 + 悬浮信息（替代列表/表单式排列） */
+/* 2026-10-25：格子由固定 5 列改成"最小 62px 自动排"——340px 侧栏里变成 4 列，
+   9.5px 的物品名终于放得下（原来 5 列 56px，名字全被截成"探险者背包…"） */
+.sq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 7px; }
+.sq-cell { position: relative; aspect-ratio: 1; border-radius: 8px; background: var(--bg-item);
+  border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  font-size: 20px; cursor: pointer; transition: all .15s; }
+.sq-cell:hover { border-color: var(--gold); background: var(--bg-hover); }
+.sq-cell.clickable { cursor: pointer; }
+.sq-cell.clickable:hover { box-shadow: 0 0 8px var(--gold-bg); }
+/* 稀有度五色（2026-08-25 用户：白绿蓝紫金——普通/非普通/稀有/非常稀有/传说） */
+.sq-cell.rc-green { border-color: var(--ok-border); }
+.sq-cell.rc-blue { border-color: #4a9fe0; }
+.sq-cell.rc-purple { border-color: #a06ae0; }
+.sq-cell.rc-gold { border-color: var(--gold-border); }
+.sq-cell .sq-count { position: absolute; top: 2px; right: 4px; font-size: 10px; color: var(--gold); }
+.sq-cell .sq-lv { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center;
+  font-size: 9px; color: var(--text-dim); }
+.sq-cell .sq-name { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center;
+  font-size: 9px; color: var(--text-sub); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 2px; }
+.sq-hint { font-size: 11px; color: var(--text-dim); text-align: center; margin-top: 8px; }
+/* 2026-09-29 `gr170` 用户真机：「法术/物品格子只有 emoji+环级，看不到名字」⇒
+   ① 格子里显示名字（`.sq-name` 本来就有样式，但 JS 从来没输出过它）；② 顶部加筛选框（就地过滤）。 */
+.sq-filterbar { margin: 2px 0 6px; }
+.sq-filter { width: 100%; box-sizing: border-box; padding: 5px 8px; font-size: 12px;
+  background: var(--bg-item); border: 1px solid var(--border); border-radius: 7px; color: var(--text-main); }
+.sq-filter:focus { outline: none; border-color: var(--gold); }
+.sq-nohit { display: none; font-size: 12px; color: var(--text-dim); padding: 8px 2px; }
+.sq-cell.sq-hide, .sq-sec.sq-hide { display: none !important; }
+/* 「named」网格：格子竖排 —— emoji 居中、名字贴底、环级角标挪到右上 */
+.sq-grid.named .sq-cell { flex-direction: column; justify-content: center; padding: 2px 3px 13px; font-size: 19px; }
+.sq-grid.named .sq-cell .sq-emoji { line-height: 1.05; }
+.sq-grid.named .sq-cell .sq-lv { position: absolute; top: 2px; right: 4px; bottom: auto; left: auto; font-size: 9px; }
+.sq-grid.named .sq-cell .sq-name { position: absolute; bottom: 2px; left: 0; right: 0;
+  font-size: 10px; line-height: 1.2; color: var(--text-sub); text-align: center;
+  overflow: hidden; text-overflow: ellipsis; padding: 0 3px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+/* 升级习得法术（2026-08-22）：左小方块网格 + 右详情面板 */
+.spell-pick { display: flex; gap: 14px; align-items: flex-start; }
+.spell-pick-left { flex: 1; min-width: 0; }
+.spell-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; }
+.spell-cell { font-size: 12px; }
+.spell-cell .sp-name { font-size: 12px; line-height: 1.3; text-align: center; padding: 0 3px;
+  color: var(--text-main); overflow-wrap: break-word; }
+.spell-cell.on { border-color: var(--gold); background: var(--bg-hover); box-shadow: 0 0 8px var(--gold-bg); }
+.spell-cell.on .sp-name { color: var(--gold); }
+.spell-detail { width: 300px; flex-shrink: 0; background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; position: sticky; top: 0; }
+.sd-title { font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px; }
+.sd-lv { font-size: 11px; color: var(--gold); border: 1px solid var(--gold-border); border-radius: 4px;
+  padding: 1px 6px; font-weight: 400; }
+.sd-body { font-size: 12px; color: var(--text-body); line-height: 1.7; max-height: 320px; overflow-y: auto; }
+.sd-empty { color: var(--text-dim); font-size: 12px; line-height: 1.8; text-align: center; padding: 30px 6px; }
+/* 交易面板：物品方形格子（右上价值角标 + 右下堆叠数量 + 中央名字 + 悬浮详情） */
+.trade-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 7px; }
+/* 2026-09-01 偷窃面板小格（物品格缩小——原 64px 占半个面板；再缩：固定高 + 文字截断防撑大） */
+.steal-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; }
+.steal-grid .sq-cell { aspect-ratio: auto; height: 32px; font-size: 12px; border-radius: 6px; padding: 2px 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.steal-grid .sq-cell .sq-n { font-size: 10px; }
+.steal-grid .sq-cell.on { border-color: var(--gold); box-shadow: 0 0 6px var(--gold-bg); }
+/* 2026-09-01 阻塞消息悬浮面板（悬停阶段条查看全部合并式请求内容） */
+.stage-hover-tip { position: fixed; z-index: 100; width: 420px; max-height: 460px; overflow-y: auto;   /* 2026-09-01 加高加宽（终端式看全消息） */
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .45); font-size: 12px; }
+.stage-hover-tip .pht { color: var(--gold); font-weight: 600; margin-bottom: 6px; letter-spacing: 1px; }
+.stage-hover-tip .phl { color: var(--text-body); line-height: 1.8; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+.stage-hover-tip .phl:last-child { border-bottom: none; }
+/* 2026-09-02 调查面板随身物品可点偷窃 */
+.insp-steal { cursor: pointer; color: var(--gold); border-bottom: 1px dashed var(--gold); }
+.insp-steal:hover { background: var(--bg-hover); }
+/* 2026-09-01 NPC 交互卡 5 按钮：固定 4 列网格（调查/聊天/交易/偷窃一行 4 个，攻击跨整行）——flex 布局窄栏下换行错乱 */
+.npc-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.npc-actions .pvbtn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.npc-actions .npc-act-fight { grid-column: 1 / -1; }
+.trade-cell .sq-count { color: var(--gold); }
+.trade-cell .tr-name { font-size: 11px; line-height: 1.3; text-align: center; padding: 0 3px;
+  color: var(--text-main); overflow-wrap: break-word; }
+.trade-cell .sq-n { position: absolute; bottom: 2px; right: 4px; font-size: 12px; font-weight: 700;
+  color: var(--ok); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+/* 装备槽卡（左栏：每冒险角色独立 4 槽） */
+.equip-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 10px; }
+.eq-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.eq-ac { margin-left: auto; font-size: 12px; color: var(--gold); font-weight: 400; }
+/* 装备槽两列网格（2026-08-25 用户：12 槽竖排太长——两列高度减半；回滚 = 删 grid 属性恢复竖排） */
+.eq-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.eq-row { display: flex; align-items: center; gap: 8px; padding: 4px 2px; font-size: 12px; }
+.eq-slot { width: 40px; color: var(--text-dim); flex-shrink: 0; }
+.eq-item { flex: 1; color: var(--text-main); }
+.eq-row .pvbtn { margin-left: 0; padding: 3px 8px; font-size: 11px; }
+/* 2026-10-02 用户第 15 项：装备槽整行可点（点空栏 → 列出能装备的物品）；空槽给一点"可点"的暗示 */
+.equip-card .eq-row[data-eqslot] { cursor: pointer; border-radius: 6px; }
+.equip-card .eq-row[data-eqslot]:hover { background: var(--bg-hover); }
+.equip-card .eq-row.eq-empty .eq-item { color: var(--text-dim); font-style: italic; }
+/* 召唤物行（队伍名片内部靠下，悬浮查看信息） */
+.pc-sums { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; font-size: 11px;
+  color: var(--text-dim); border-top: 1px dashed var(--border); padding-top: 6px; }
+.pc-sum { cursor: help; border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px;
+  background: var(--bg-item); color: var(--text-sub); }
+.pc-sum:hover { border-color: var(--gold); color: var(--gold); }
+/* NPC 交互（2026-08-30：旧顶部聊天面板删除——输入框内联于 NPC 卡片下方 + 世界知识弹层面板） */
+/* 2026-08-30 消息撤回（阻塞中可撤回——防误输入触发 DM） */
+.msg .recall-btn { margin-left: 8px; padding: 1px 8px; font-size: 11px; color: var(--text-dim);
+  background: transparent; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+.msg .recall-btn:hover { color: var(--danger); border-color: var(--danger); }
+.msg.recalled { opacity: .55; }
+.msg .recall-tag { margin-left: 8px; font-size: 11px; color: var(--text-dim); }
+.npc-inline-chat { display: flex; gap: 6px; margin-top: 8px; }
+.npc-inline-chat input { flex: 1; min-width: 0; font-size: 13px; padding: 6px 10px;
+  background: var(--bg-item); color: var(--text-body); border: 1px solid var(--border); border-radius: 6px; }
+.pvbtn.on { background: var(--gold); color: #111; border-color: var(--gold); }
+.world-panel { width: 560px; max-width: 92vw; max-height: 80vh; }
+/* 交易三区（玩家背包左 / 等待列表中间 / 商人货物右） */
+.trade-panel { width: 1180px; max-width: 97vw; max-height: 90vh; overflow-y: auto; }   /* 2026-08-25 用户：面板加大 */
+.trade-cols { display: flex; gap: 14px; }
+.trade-col { flex: 1; min-width: 0; }
+.trade-col .ia-row { padding: 6px 8px; }
+.trade-col .ia-row.clickable { cursor: pointer; }
+.trade-col .ia-row.clickable:hover { border-color: var(--gold); }
+.trade-mid { flex: 0 0 300px; }
+.trade-foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.trade-diff { flex: 1; font-size: 13px; font-weight: 600; }
+.trade-diff.neg { color: var(--danger); }
+.trade-diff.pos { color: var(--ok); }
+/* 数量输入条（2026-08-25 Ctrl+左键自定义数量——面板内嵌，不弹层覆盖） */
+.trade-qty { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 8px;
+  background: var(--gold-bg); border: 1px solid var(--gold-border); border-radius: 8px; font-size: 12px; }
+.trade-qty input { width: 72px; padding: 5px 8px; font-size: 13px; background: var(--bg-item);
+  color: var(--text-main); border: 1px solid var(--border); border-radius: 5px; }
+/* 物品操作弹层（使用/装备/丢弃 + 给谁） */
+.ia-title { font-size: 13px; color: var(--text-sub); margin-bottom: 6px; }
+.ia-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 6px;
+  background: var(--bg-item); border: 1px solid var(--border); border-radius: 6px; }
+.ia-p { flex: 1; font-size: 13px; }
+.ia-row .pvbtn { margin-left: 0; }
+.ia-drop { margin-top: 12px; display: flex; justify-content: flex-end; }
+.sq-tip { display: none; }   /* 内容源：JS 浮层读取克隆（防滚动容器裁剪） */
+/* body 级悬浮信息卡（固定定位跟随鼠标，不被侧栏裁剪） */
+.sq-tip-fixed { position: fixed; z-index: 9999; width: 260px; max-width: 70vw; padding: 10px 12px; border-radius: 8px;
+  background: var(--bg-panel); border: 1px solid var(--gold-border); pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,.6); }
+/* 技能线状矩形预览（闪电束/阳炎射线：从施法者到鼠标的旋转矩形） */
+.range-line { position: absolute; background: rgba(201, 161, 90, .22); border: 1px solid var(--gold-border);
+  border-radius: 6px; pointer-events: none; z-index: 5; }
+/* 2026-09-30 墙的两步放置：非法（越界/太短/超射程/与已有墙重叠）⇒ 转红，与「放不下」联动 */
+.range-line.invalid { background: rgba(231, 76, 60, .3); border: 2px solid #e74c3c; }
+/* 环状范围（雷鸣波：虚线环提示） */
+.range-hint.ring { background: transparent; border: 2px dashed var(--gold); }
+/* 召唤位置标记（2026-08-24：指定地面召唤——点击放一个小圆圈代表召唤点） */
+.summon-pick { position: absolute; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px dashed var(--gold); background: rgba(201, 161, 90, .15);
+  margin: -10px 0 0 -10px; pointer-events: none; z-index: 5; }
+.sq-tip-fixed .st-n { font-size: 14px; font-weight: 600; color: var(--gold); margin-bottom: 4px; }
+.sq-tip-fixed .st-meta { font-size: 11px; color: var(--text-sub); margin-bottom: 4px; }
+.sq-tip-fixed .st-d { font-size: 12px; color: var(--text-body); line-height: 1.6; }
+.sq-empty { font-size: 12px; color: var(--text-dim); padding: 6px 2px; }
+.party-card {
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: 11px 13px; margin-bottom: 9px; cursor: pointer;
+  box-shadow: var(--sh-sm);
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.party-card:hover { border-color: var(--gold); background: var(--bg-raised); transform: translateX(-2px); }
+.party-card .pc-r1 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.party-card .pc-n { font-size: 14px; font-weight: 600; flex: 1; }
+.party-card .pc-sub { font-size: 11px; color: var(--text-sub); }
+/* 2026-09-30 gr199（用户真机）：「交互面板，额外把血量、态度加在每个 NPC 的小块儿面板上」 */
+.npc-vitals { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--text-sub); }
+.npc-hp { flex: 0 0 62px; height: 6px; border-radius: 3px; background: var(--bg-item); overflow: hidden; display: block; }
+.npc-hpfill { display: block; height: 100%; border-radius: 3px; transition: width .3s; }
+.npc-hptext { letter-spacing: .3px; }
+.npc-att { margin-left: auto; letter-spacing: .3px; white-space: nowrap; }
+.hpbar { height: 7px; border-radius: var(--r-pill); background: var(--bg-sunken); overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, .35); }
+.hpbar .hpfill { height: 100%; background: linear-gradient(180deg, #7fc28b, var(--ok)); border-radius: var(--r-pill); transition: width .3s; }
+.hpbar .hpfill.low { background: var(--danger); }
+.state-tag { font-size: 11px; color: var(--danger); margin-left: 6px; }
+.item-row, .spell-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 6px;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+}
+.item-row .i-n { flex: 1; }
+.item-row .i-c { font-size: 11px; color: var(--text-sub); }
+.spell-row .sp-n { flex: 1; }
+.spell-row .sp-lv { font-size: 11px; color: var(--gold); }
+.entry-box {
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.entry-box .e-n { font-size: 13px; font-weight: 600; color: var(--gold); margin-bottom: 4px; }
+.entry-box .e-b { font-size: 12px; color: var(--text-body); line-height: 1.6; }
+
+/* 暂停菜单弹层 */
+.pause-card { width: 380px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 26px 30px; display: flex; flex-direction: column; gap: 12px; }
+.pause-card .cardtitle { margin-bottom: 4px; }
+/* 2026-08-31 修：openOverlay 把按钮包在 .popupbody 里——pause-card 的竖排 flex 只作用于直接子元素，按钮横排 */
+.pause-card .popupbody { display: flex; flex-direction: column; gap: 10px; }
+.pause-card .popupbody .nav { width: 100%; padding: 11px 0; }
+
+
+/* ---------------- 控制台（2026-08-29：~ 键独立于聊天的作弊/测试指令入口） ---------------- */
+.console-bar {
+  position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
+  width: min(780px, 94vw); background: rgba(10, 12, 18, .97);
+  border: 1px solid var(--gold-border); border-radius: 12px; z-index: 9999;
+  padding: 10px 12px; box-shadow: 0 10px 34px rgba(0, 0, 0, .55);
+}
+.console-out { max-height: 170px; overflow-y: auto; font-size: 12px; color: var(--text-sub);
+  margin-bottom: 8px; white-space: pre-wrap; line-height: 1.6; }
+.console-out .err { color: var(--danger); }
+.console-input-row { display: flex; gap: 8px; align-items: center; }
+.console-tag { color: var(--gold); font-size: 12px; font-weight: bold; white-space: nowrap; }
+#consoleInput { flex: 1; background: rgba(255, 255, 255, .07); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text-body); padding: 8px 10px; font-size: 13px; outline: none; font-family: ui-monospace, monospace; }
+#consoleInput:focus { border-color: var(--gold); }
+.console-help { font-size: 11px; color: var(--text-dim); margin-top: 7px; }
+.console-bar .cheat-hint {   /* 控制台提示列表（复用 cheat-hint 结构，锚点到控制台顶部） */
+  position: absolute; left: 12px; right: 12px; bottom: calc(100% + 6px);
+  max-height: 240px; overflow-y: auto; z-index: 10000;
+  background: var(--bg-panel); border: 1px solid var(--gold-border); border-radius: 10px;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, .4);
+}
+
+/* ---------------- 冒险档案生成浮层（2026-08-29：LLM 加载期间全屏遮挡禁操作） ---------------- */
+.gen-detail { margin-top: 12px; font-size: 13px; color: var(--text-sub); line-height: 1.8; min-height: 20px; }
+#genOverlay { position: fixed; inset: 0; z-index: 20000; background: rgba(6, 8, 12, .82);
+  display: flex; align-items: center; justify-content: center; }
+.gen-box { text-align: center; color: var(--text-body); }
+.gen-spin { width: 44px; height: 44px; margin: 0 auto 16px; border: 4px solid var(--border);
+  border-top-color: var(--gold); border-radius: 50%; animation: genSpin 1s linear infinite; }
+@keyframes genSpin { to { transform: rotate(360deg); } }
+.gen-title { font-size: 17px; font-weight: bold; margin-bottom: 8px; }
+.gen-sub { font-size: 12px; color: var(--text-dim); }
+
+/* ================= 2026-08-31 C 级动画增强 ================= */
+/* 命中闪光（目标 token 上，类型色） */
+.hit-flash {
+  position: absolute; inset: -4px; border-radius: 50%; opacity: .55; pointer-events: none;
+  animation: hitFlash .42s ease-out forwards; z-index: 5;
+}
+@keyframes hitFlash { 0% { opacity: .6; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.25); } }
+/* 飘字（伤害红 / 治疗绿——floatersEnabled 门控） */
+.float-text {
+  position: absolute; left: 50%; top: -6px; transform: translateX(-50%);
+  font-size: 13px; font-weight: 700; pointer-events: none; z-index: 9; white-space: nowrap;
+  animation: floatUp .95s ease-out forwards; text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+.float-text.dmg { color: #ff6b57; }
+.float-text.heal { color: #6fdc6f; }
+@keyframes floatUp { 0% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -34px; } }
+/* 爆炸环（火球/AOE 落点） */
+.explosion {
+  position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%;
+  border: 4px solid; pointer-events: none; z-index: 7; animation: explode .52s ease-out forwards;
+  box-shadow: 0 0 18px currentColor, inset 0 0 18px currentColor; color: #ff7a3c;
+}
+@keyframes explode { 0% { transform: scale(.15); opacity: .95; } 100% { transform: scale(1.5); opacity: 0; } }
+/* 护盾光环（反应生效） */
+.shield-ring {
+  position: absolute; inset: -6px; border-radius: 50%; border: 3px solid #6ad8ff; pointer-events: none; z-index: 6;
+  animation: shieldPulse .7s ease-out forwards; box-shadow: 0 0 14px #6ad8ff;
+}
+@keyframes shieldPulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+/* 召唤圈（绿色扩散环） */
+.summon-ring {
+  position: absolute; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%;
+  border: 3px dashed #6fdc6f; pointer-events: none; z-index: 4; animation: summonRing .8s ease-out forwards;
+  box-shadow: 0 0 16px #6fdc6f;
+}
+@keyframes summonRing { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+/* 死亡动画（倒下+淡出；召唤物淡出后移除元素） */
+.token.dying { animation: deathFall .55s ease-in forwards !important; }
+@keyframes deathFall { 0% { transform: rotate(0); opacity: 1; } 100% { transform: rotate(-90deg) translateY(10px); opacity: .2; } }
+/* 近战挥砍弧光（攻击者侧） */
+.token.striking::after {
+  content: ''; position: absolute; inset: -12px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(255,215,94,.85) 60deg, transparent 90deg);
+  animation: slashSweep .42s ease-out forwards; pointer-events: none;
+}
+@keyframes slashSweep { 0% { transform: rotate(0) scale(.7); opacity: .9; } 100% { transform: rotate(120deg) scale(1.1); opacity: 0; } }
+/* 投掷物（物品名首字） */
+.fly.item {
+  width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--gold);
+  background: var(--bg-item); color: var(--gold); font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+/* 墙/地形生成扩散（born 标记——只播一次） */
+.gfx.spawn { animation: gfxSpawn .45s ease-out; }
+/* 2026-09-16 用户⑫：墙是**旋转矩形**，而 gfxSpawn 的 @keyframes 只做 scale（不含 rotate），
+   CSS 动画期间会覆盖内联 transform → 墙在 0.45s 内丢掉旋转（看起来"指示位置偏移"、动画结束又正常）。
+   墙改用"只淡入"的动画；圈/爆炸继续用 gfxSpawn。 */
+.gfx.gfx-wall.spawn { animation: gfxWallSpawn .45s ease-out; }
+@keyframes gfxWallSpawn { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes gfxSpawn { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* 瞬移闪现（teleport-fx 残影已有；token 本体禁滑动） */
+.token.teleporting { transition: none !important; }
+
+/* ================= 2026-08-31 障碍物 ================= */
+.obstacle {
+  position: absolute; background: rgba(96, 74, 50, .45); border: 2px solid rgba(180, 150, 100, .55);
+  border-radius: 4px; box-shadow: inset 0 0 12px rgba(0,0,0,.35), 0 0 4px rgba(0,0,0,.3); z-index: 1;
+  pointer-events: none;
+}
+
+/* ================= 2026-09-12 DM 建议选项（BG3 式按钮条） ================= */
+.dm-options {
+  display: flex; flex-direction: column; gap: 6px;
+  margin: 6px 0 10px 40px;   /* 左缩进对齐 DM 消息正文（与发送者名对齐） */
+}
+.dm-options .pvbtn.opt {
+  text-align: left; line-height: 1.5; padding: 6px 12px;
+  background: rgba(201, 162, 39, .06); border-color: rgba(201, 162, 39, .35);
+  color: var(--text-sub); white-space: normal;   /* 长句换行，不撑破侧栏 */
+}
+.dm-options .pvbtn.opt:hover { background: rgba(201, 162, 39, .16); border-color: var(--gold); color: var(--text-body); }
+
+/* ---- 🧑 人物属性面板（2026-09-28 gr168 用户第 4 条：「记得按钮醒目」） ---- */
+.bk-npcops { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px; }
+.pvbtn.npcgo {
+  background: var(--gold-bg); border: 1px solid var(--gold); color: var(--gold-bright);
+  font-weight: 700; padding: 7px 14px; font-size: 13px;
+}
+.pvbtn.npcgo:hover { filter: brightness(1.15); }
+.bk-npclist { max-height: 340px; overflow: auto; border: 1px solid var(--border-dim); border-radius: 8px; padding: 6px 9px; background: var(--bg-item); }
+.bk-npc { padding: 5px 3px; border-bottom: 1px dashed var(--border-dim); }
+.bk-npc:last-child { border-bottom: none; }
+.bk-npc-h { display: flex; align-items: center; gap: 6px; }
+.bk-npc-i { font-size: 12px; color: var(--text-sub); }
+.bk-npc-s { font-size: 12px; color: var(--text-dim); }
+
+
+/* W8-03：圆/多边形地形 + 调试格子（矩形仍走 .obstacle） */
+.terrain-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.terrain-layer .terrain-svg { display: block; width: 100%; height: 100%; }
+.terrain-shape { fill: rgba(96, 74, 50, .35); stroke: rgba(180, 150, 100, .55); stroke-width: 2; }
+.terrain-shape.pass { fill: rgba(120, 150, 120, .18); stroke-dasharray: 5 4; }
+.terrain-shape.difficult { fill: rgba(201, 161, 90, .20); stroke: rgba(201, 161, 90, .65); stroke-dasharray: 3 4; }
+.terrain-debug { fill: none; stroke: rgba(120, 160, 210, .28); stroke-width: 1; shape-rendering: crispEdges; }
+
+/* W11-05：NPC 情报卡 */
+.npc-dna-line { margin: 6px 0 2px; }
+.npc-dna-badge { background: transparent; border: 1px solid var(--border); color: var(--text-sub); border-radius: 999px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
+.npc-dna-badge:hover { border-color: var(--gold-border); color: var(--gold); }
+.dna-pop .popupbody { min-width: 360px; }
+.dna-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.dna-kpis > div { background: var(--bg-item); border: 1px solid var(--border); border-radius: 6px; padding: 8px; text-align: center; }
+.dna-kpis b { display: block; color: var(--gold); font-size: 18px; }
+.dna-kpis span { font-size: 10px; color: var(--text-sub); }
+.dna-row { margin: 8px 0; }
+.dna-row > label { display: block; font-size: 11px; color: var(--text-sub); margin-bottom: 3px; }
+.dna-row input, .dna-row textarea { width: 100%; box-sizing: border-box; background: var(--bg-item); border: 1px solid var(--border); color: var(--text-main); border-radius: 5px; padding: 6px 8px; }
+.dna-evs { max-height: 150px; overflow: auto; font-size: 12px; }
+.dna-ev { padding: 3px 0; border-bottom: 1px dashed var(--border-dim); }
+.dna-at { color: var(--text-dim); font-size: 10px; margin-left: 6px; }
+
+/* W1-12：程序化法术特效（无外部素材） */
+.spell-fx { position: absolute; width: 90px; height: 90px; margin-left: -45px; margin-top: -45px; border-radius: 50%; pointer-events: none; z-index: 18; animation: fxBurst .7s ease-out forwards; }
+@keyframes fxBurst { 0% { transform: scale(.25); opacity: 0; } 22% { opacity: .95; } 100% { transform: scale(1.8); opacity: 0; } }
+.spell-fx.fx-fire { box-shadow: 0 0 24px 8px rgba(240,120,50,.75), inset 0 0 24px rgba(255,190,70,.65); background: radial-gradient(circle, rgba(255,210,120,.75), rgba(200,60,20,.08) 70%); }
+.spell-fx.fx-cold { box-shadow: 0 0 24px 8px rgba(100,190,255,.7), inset 0 0 24px rgba(220,245,255,.6); background: radial-gradient(circle, rgba(210,245,255,.75), rgba(50,110,180,.08) 70%); }
+.spell-fx.fx-electric { box-shadow: 0 0 26px 9px rgba(245,225,80,.7), inset 0 0 24px rgba(255,255,180,.65); background: radial-gradient(circle, rgba(255,250,150,.8), rgba(150,120,20,.08) 70%); }
+.spell-fx.fx-radiant { box-shadow: 0 0 26px 9px rgba(255,245,190,.8), inset 0 0 24px rgba(255,255,230,.7); background: radial-gradient(circle, rgba(255,255,230,.9), rgba(200,180,100,.08) 70%); }
+.spell-fx.fx-necrotic { box-shadow: 0 0 26px 9px rgba(110,60,150,.75), inset 0 0 24px rgba(60,20,80,.7); background: radial-gradient(circle, rgba(150,90,190,.65), rgba(20,5,30,.2) 70%); }
+.spell-fx.fx-force { box-shadow: 0 0 24px 8px rgba(160,160,240,.75), inset 0 0 24px rgba(220,220,255,.55); background: radial-gradient(circle, rgba(210,210,255,.7), rgba(60,60,160,.1) 70%); }
+.spell-fx.fx-poison { box-shadow: 0 0 24px 8px rgba(130,200,80,.7), inset 0 0 24px rgba(200,240,140,.55); background: radial-gradient(circle, rgba(170,230,110,.7), rgba(30,80,20,.1) 70%); }
+.fx-demo { position: relative; width: 220px; height: 130px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-sunken); overflow: hidden; }
+.fx-demo #fxDemoStage { position: absolute; inset: 0; }
+.fx-demo .spell-fx { left: 50% !important; top: 50% !important; }
+
+/* W1-07：NPC 头像图片（无图回退 emoji） */
+.npc-portrait { display: inline-flex; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); }
+.npc-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* W1-06：角色卡分区图标 */
+.pvhead .ic-svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; color: var(--gold); }
+
+/* W10-06：聊天插图卡 + 灯箱 */
+.art-card { margin: 8px 0 2px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg-sunken); max-width: 420px; }
+.art-card img { display: block; width: 100%; max-height: 320px; object-fit: contain; }
+.art-card figcaption { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 12px; color: var(--text-dim); }
+.art-card .art-prompt, .art-card .art-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.art-card .art-btns { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.art-lightbox img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto; border-radius: 8px; }
+.art-lb-prompt { margin-top: 8px; color: var(--text-dim); font-size: 12px; }

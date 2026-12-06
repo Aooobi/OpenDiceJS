@@ -1,0 +1,285 @@
+/* ============================================================
+   themes.css · 外观主题（2026-10-25 用户拍板：玩家自选 9 种风格）
+   ------------------------------------------------------------------
+   三条硬规矩（改之前先读）：
+     ① **只换皮**：本文件只允许改颜色/字体/纹理/圆角/阴影，
+        绝不允许写 width/height/padding/margin/display/grid 之类布局属性
+        —— 换主题不该让任何界面"变样"，只该"变色"。
+     ② **零图片资源**：纹理全部用渐变 + 内联 SVG data-URI（file:// 直开、零依赖）。
+     ③ 新增一套主题 = 在 :root 加一组 token + 在下面加一个 [data-theme] 块，
+        再把 id 登记进 js/theme.js 的 LIST（设置页的卡片从那里取）。
+   切换方式：document.documentElement[data-theme="ledger"]（js/theme.js）。
+   默认 = 暗金（不写 any 块，直接吃 style.css 的 :root）。
+   ============================================================ */
+
+/* ---------- 公共可选装饰：细金描边 + 四角角标（古籍 / 描金 共用） ---------- */
+html[data-theme="ledger"] .card,
+html[data-theme="gilded"] .card,
+html[data-theme="ledger"] .popup,
+html[data-theme="gilded"] .popup,
+html[data-theme="ledger"] .dlgcard,
+html[data-theme="gilded"] .dlgcard,
+html[data-theme="ledger"] .jsoncard,
+html[data-theme="gilded"] .jsoncard {
+  background-image:
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427)),
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427)),
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427)),
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427)),
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427)),
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427)),
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427)),
+    linear-gradient(var(--tick, #6b5427), var(--tick, #6b5427));
+  background-size: 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px;
+  background-position:
+    4px 4px, 4px 4px,
+    calc(100% - 4px) 4px, calc(100% - 4px) 4px,
+    4px calc(100% - 4px), 4px calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px);
+  background-repeat: no-repeat;
+  box-shadow: var(--sh-sm), inset 0 0 0 1px rgba(0, 0, 0, .35);
+}
+/* 角标不要盖住内容：卡片本来就有 20px+ 内边距，4px 角标落在留白里 */
+
+/* ============================================================
+   1 · 古籍 ledger —— 暖棕皮革 + 细金双框 + 四角角标（截图那套）
+   ============================================================ */
+html[data-theme="ledger"] {
+  --bg-root: #221a12; --bg-left: #281f16; --bg-panel: #2f2418; --bg-item: #3b2d1e;
+  --bg-raised: #473625; --bg-hover: #4e3c2a; --bg-sunken: #19120b; --bg-code: #19120b;
+  --text-main: #f2e8d5; --text-body: #dccdb1; --text-sub: #bcab8d; --text-dim: #9d8b70; --text-off: #6d5f4a;
+  --gold: #dcb76d; --gold-bright: #f0d193; --gold-deep: #a07c42; --gold-border: #7a5f36; --gold-bg: #3b2c19;
+  --gold-glow: rgba(220, 183, 109, .3);
+  --border: #4f3d29; --border-dim: #614b32; --border-soft: rgba(240, 209, 147, .12);
+  --ok: #86b47a; --ok-bg: #26301f; --ok-border: #4c5f3a;
+  --danger: #cd6a53; --danger-bg: #34221b; --danger-border: #7b4a3a;
+  --warn: #d9a441; --info: #79a9c2;
+  --r-md: 4px; --r-sm: 4px; --r-lg: 6px; --r-xs: 2px;
+  --tick: #7a5f36;
+  --font-title: "Songti SC", "SimSun", "Noto Serif SC", Georgia, serif;
+  --app-bg:
+    radial-gradient(900px 620px at 50% 0%, rgba(220, 183, 109, .07), transparent 62%),
+    radial-gradient(1200px 700px at 50% 115%, rgba(0, 0, 0, .5), transparent 60%);
+  --hdr-bg: linear-gradient(180deg, #2f2418 0%, #241b12 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 24%, rgba(220, 183, 109, .10), transparent 68%),
+    radial-gradient(1200px 720px at 50% 112%, rgba(0, 0, 0, .55), transparent 60%),
+    var(--bg-root);
+}
+html[data-theme="ledger"] #appHeader { border-bottom: 2px solid var(--gold-border); }
+html[data-theme="ledger"] .cardtitle { letter-spacing: 1.4px; }
+html[data-theme="ledger"] .pfoot { border-top: 2px solid var(--gold-border); }
+html[data-theme="ledger"] #verTag { background: rgba(0, 0, 0, .28); }
+
+/* ============================================================
+   2 · 森林 forest —— 墨绿 / 苔绿 + 微金
+   ============================================================ */
+html[data-theme="forest"] {
+  --bg-root: #0f1712; --bg-left: #121c16; --bg-panel: #16221a; --bg-item: #1d2c21;
+  --bg-raised: #24382a; --bg-hover: #2a4232; --bg-sunken: #0a110c; --bg-code: #0a110c;
+  --text-main: #e6ebdf; --text-body: #c8d2c3; --text-sub: #a3b6a7; --text-dim: #86988a; --text-off: #5e6f63;
+  --gold: #c9b271; --gold-bright: #e2cb87; --gold-deep: #8c7642; --gold-border: #52603a; --gold-bg: #26301c;
+  --gold-glow: rgba(201, 178, 113, .28);
+  --border: #2c3e31; --border-dim: #3a4d3d; --border-soft: rgba(200, 230, 200, .08);
+  --ok: #82c48d; --ok-bg: #1d2f22; --ok-border: #3f5c47;
+  --danger: #cf6b57; --danger-bg: #2b1d1a; --danger-border: #6f4438;
+  --warn: #d2b062; --info: #7fb3c9;
+  --r-md: 10px; --r-sm: 8px; --r-lg: 14px;
+  --app-bg:
+    radial-gradient(1100px 600px at 50% -8%, rgba(96, 150, 104, .14), transparent 66%),
+    radial-gradient(900px 520px at 8% 108%, rgba(66, 120, 78, .12), transparent 70%);
+  --hdr-bg: linear-gradient(180deg, #18251a 0%, #121b15 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 26%, rgba(120, 180, 120, .10), transparent 68%),
+    radial-gradient(1200px 700px at 50% 112%, rgba(0, 0, 0, .5), transparent 60%),
+    var(--bg-root);
+}
+html[data-theme="forest"] .card { box-shadow: var(--sh-sm), inset 3px 0 0 rgba(120, 180, 120, .16); }
+
+/* ============================================================
+   3 · 纹理 texture —— 纸纹 / 布纹噪点，低对比暖灰
+   ============================================================ */
+html[data-theme="texture"] {
+  --bg-root: #171614; --bg-left: #1b1a17; --bg-panel: #201f1c; --bg-item: #2a2824;
+  --bg-raised: #34302a; --bg-hover: #3b3730; --bg-sunken: #111110; --bg-code: #111110;
+  --text-main: #e9e4d9; --text-body: #cfc9bd; --text-sub: #aaa396; --text-dim: #928c7f; --text-off: #635e54;
+  --gold: #c8a865; --gold-bright: #dfbe7d; --gold-deep: #92773f; --gold-border: #6a5632; --gold-bg: #2e2718;
+  --border: #3a3631; --border-dim: #48433c; --border-soft: rgba(255, 245, 220, .07);
+  --app-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E");
+  --hdr-bg: linear-gradient(180deg, #24221e 0%, #1c1a17 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 26%, rgba(200, 168, 101, .06), transparent 68%),
+    radial-gradient(1200px 700px at 50% 112%, rgba(0, 0, 0, .55), transparent 60%),
+    var(--bg-root);
+}
+html[data-theme="texture"] .card {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   4 · 描金 gilded —— 深墨底 + 强金描边 + 角标
+   ============================================================ */
+html[data-theme="gilded"] {
+  /* 2026-10-25（用户："描金对比度不够"）：底更墨、金更亮、层次拉开一档 */
+  --bg-root: #07090f; --bg-left: #0c1018; --bg-panel: #171c27; --bg-item: #232b3a;
+  --bg-raised: #2d3648; --bg-hover: #37425a; --bg-sunken: #04060a; --bg-code: #04060a;
+  --text-main: #f7f1e0; --text-body: #ded6c2; --text-sub: #c3baa1; --text-dim: #a89f86; --text-off: #756c58;
+  --gold: #f2c86b; --gold-bright: #ffe1a0; --gold-deep: #b88a3e; --gold-border: #a17c34; --gold-bg: #34290f;
+  --gold-glow: rgba(242, 200, 107, .38);
+  --border: #4a5468; --border-dim: #5a6478; --border-soft: rgba(255, 225, 160, .13);
+  --r-md: 6px; --r-sm: 5px; --r-lg: 10px;
+  --tick: #c29548;
+  --font-title: "Songti SC", "SimSun", Georgia, serif;
+  --app-bg:
+    radial-gradient(1000px 640px at 50% 0%, rgba(242, 200, 107, .11), transparent 62%),
+    radial-gradient(1200px 700px at 50% 115%, rgba(0, 0, 0, .6), transparent 58%);
+  --hdr-bg: linear-gradient(180deg, #1b2231 0%, #0b0f16 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 24%, rgba(242, 200, 107, .16), transparent 68%),
+    radial-gradient(1200px 720px at 50% 112%, rgba(0, 0, 0, .6), transparent 58%),
+    var(--bg-root);
+}
+html[data-theme="gilded"] .cardtitle { letter-spacing: 2.2px; }
+html[data-theme="gilded"] #appHeader { border-bottom: 1px solid var(--gold-border); box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 0 18px rgba(242, 200, 107, .14); }
+html[data-theme="gilded"] .cardtitle::before { background: linear-gradient(180deg, #ffe1a0, #b88a3e); }
+html[data-theme="gilded"] button.nav.primary,
+html[data-theme="gilded"] button.nav.success { box-shadow: 0 0 18px rgba(242, 200, 107, .32); }
+
+/* ============================================================
+   5 · 发光 glow —— 近黑底 + 冷光/金光晕
+   ============================================================ */
+html[data-theme="glow"] {
+  /* 2026-10-25（用户："发光对比度不够"）：底更黑、面板抬起来、边框与光晕都加一档 */
+  --bg-root: #05070b; --bg-left: #080c13; --bg-panel: #101826; --bg-item: #192534;
+  --bg-raised: #223145; --bg-hover: #2b3d55; --bg-sunken: #030408; --bg-code: #030408;
+  --text-main: #f2f7fd; --text-body: #d7e2ef; --text-sub: #b4c5d8; --text-dim: #99aabd; --text-off: #6b7b8d;
+  --gold: #f0c873; --gold-bright: #ffe0a0; --gold-deep: #b08a44; --gold-border: #7d6334; --gold-bg: #1f2738;
+  --gold-glow: rgba(240, 200, 115, .5);
+  --border: #33495f; --border-dim: #425d7a; --border-soft: rgba(180, 220, 255, .12);
+  --ok: #74d493; --ok-bg: #12241a; --ok-border: #356449;
+  --danger: #ea6a58; --danger-bg: #26130f; --danger-border: #7a352a;
+  --warn: #e6ba5f; --info: #74c6e6;
+  --r-md: 8px;
+  --app-bg:
+    radial-gradient(720px 460px at 18% -6%, rgba(90, 150, 200, .16), transparent 62%),
+    radial-gradient(760px 460px at 86% 108%, rgba(240, 200, 115, .14), transparent 62%);
+  --hdr-bg: linear-gradient(180deg, #111a26 0%, #070a0f 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 24%, rgba(240, 200, 115, .14), transparent 68%),
+    radial-gradient(1200px 720px at 50% 112%, rgba(0, 0, 0, .65), transparent 58%),
+    var(--bg-root);
+}
+html[data-theme="glow"] .card {
+  border-color: rgba(240, 200, 115, .26);
+  box-shadow: 0 0 0 1px rgba(240, 200, 115, .16), 0 12px 34px rgba(0, 0, 0, .62), 0 0 32px rgba(90, 150, 200, .12);
+}
+html[data-theme="glow"] .cardtitle { text-shadow: 0 0 16px rgba(240, 200, 115, .5); }
+html[data-theme="glow"] #appHeader { border-bottom: 1px solid rgba(240, 200, 115, .38); box-shadow: 0 0 26px rgba(90, 150, 200, .16); }
+html[data-theme="glow"] button.nav.primary { box-shadow: 0 0 22px rgba(240, 200, 115, .45); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="glow"] .cardtitle { text-shadow: none; }
+}
+
+/* ============================================================
+   6 · 衬线 serif —— 只换字体与字距（颜色仍是暗金）
+   ============================================================ */
+html[data-theme="serif"] {
+  /* Windows 上优先「华文中宋」（随 Office）→ 宋体；Mac 用 Songti SC；都缺才落到 Georgia。
+     这批字都**不需要联网**，符合"零依赖"约束。 */
+  --font-ui: "STZhongsong", "华文中宋", "Songti SC", "SimSun", "Noto Serif SC", Georgia, serif;
+  --font-title: "STZhongsong", "华文中宋", "Songti SC", "SimSun", "Noto Serif SC", Georgia, serif;
+  /* 2026-10-25（用户："衬线对比度不够"）：衬线笔画细 ⇒ 字再亮一档、底再沉一档，靠明度差把字"托"起来 */
+  --bg-root: #0f1217; --bg-left: #13161c; --bg-panel: #1a1f27; --bg-item: #232932;
+  --bg-raised: #2c333e; --bg-hover: #353d49; --bg-sunken: #090b0e;
+  --text-main: #faf5e9; --text-body: #e7e0d1; --text-sub: #cbc3b2; --text-dim: #b2a995; --text-off: #7c7563;
+  --gold: #e0ba76; --gold-bright: #f6d795; --gold-deep: #a98346; --gold-border: #7a6334; --gold-bg: #322a17;
+  --border: #434d5e; --border-dim: #515d70; --border-soft: rgba(255, 240, 210, .12);
+}
+html[data-theme="serif"] .cardtitle { letter-spacing: 1px; font-weight: 700; }
+html[data-theme="serif"] #appHeader h1 { letter-spacing: 2.4px; }
+html[data-theme="serif"] .msg { line-height: 1.85; }
+
+/* ============================================================
+   7 · 原木 wood —— 暖棕木纹 + 大圆角木框
+   ============================================================ */
+html[data-theme="wood"] {
+  --bg-root: #1b120a; --bg-left: #21160d; --bg-panel: #2a1d11; --bg-item: #372719;
+  --bg-raised: #43301d; --bg-hover: #4c3722; --bg-sunken: #140d07; --bg-code: #140d07;
+  --text-main: #f2e5cf; --text-body: #dcc9ab; --text-sub: #c2ab89; --text-dim: #a08a68; --text-off: #725f47;
+  --gold: #d6ab61; --gold-bright: #eec982; --gold-deep: #9c7a40; --gold-border: #74592f; --gold-bg: #3a2a16;
+  --gold-glow: rgba(214, 171, 97, .28);
+  --border: #4a3520; --border-dim: #5b4229; --border-soft: rgba(255, 225, 180, .09);
+  --r-md: 12px; --r-sm: 8px; --r-lg: 16px;
+  --app-bg:
+    repeating-linear-gradient(90deg, rgba(96, 64, 32, .12) 0 2px, transparent 2px 9px),
+    radial-gradient(900px 620px at 50% 0%, rgba(214, 171, 97, .08), transparent 62%);
+  --hdr-bg: linear-gradient(180deg, #33210f 0%, #26180c 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 24%, rgba(214, 171, 97, .10), transparent 68%),
+    repeating-linear-gradient(90deg, rgba(96, 64, 32, .10) 0 2px, transparent 2px 9px),
+    radial-gradient(1200px 720px at 50% 112%, rgba(0, 0, 0, .58), transparent 58%),
+    var(--bg-root);
+}
+html[data-theme="wood"] .card {
+  border-width: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, .10), 0 8px 22px rgba(0, 0, 0, .45);
+}
+
+/* ============================================================
+   8 · 圆石 cobble —— 石灰灰蓝 + 厚重圆角
+   ============================================================ */
+html[data-theme="cobble"] {
+  /* 2026-10-25（用户："圆石对比度不够"）：石面提亮一档、金从"灰金"改成"暖金"，冷灰与暖金才拉得开 */
+  --bg-root: #101316; --bg-left: #14181c; --bg-panel: #1d2329; --bg-item: #283036;
+  --bg-raised: #333c44; --bg-hover: #3d4750; --bg-sunken: #0a0d0f; --bg-code: #0a0d0f;
+  --text-main: #f0efe9; --text-body: #d6d6d0; --text-sub: #bcc2c8; --text-dim: #a2aab1; --text-off: #6f767d;
+  --gold: #d2af6c; --gold-bright: #ebc986; --gold-deep: #9a8154; --gold-border: #7a6a45; --gold-bg: #302b20;
+  --border: #454e57; --border-dim: #525c66; --border-soft: rgba(255, 255, 255, .09);
+  --gold-glow: rgba(210, 175, 108, .3);
+  --ok: #7fbf8a; --danger: #cf6e5c; --warn: #d9b465; --info: #82b0c6;
+  --r-md: 14px; --r-sm: 10px; --r-lg: 18px;
+  --app-bg:
+    radial-gradient(circle at 28% 16%, rgba(150, 160, 170, .10), transparent 52%),
+    radial-gradient(circle at 74% 82%, rgba(120, 130, 140, .10), transparent 55%);
+  --hdr-bg: linear-gradient(180deg, #262e36 0%, #14181c 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 24%, rgba(210, 175, 108, .12), transparent 68%),
+    radial-gradient(1200px 720px at 50% 112%, rgba(0, 0, 0, .58), transparent 58%),
+    var(--bg-root);
+}
+html[data-theme="cobble"] .card {
+  border-color: var(--border-dim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 4px 14px rgba(0, 0, 0, .45);
+}
+html[data-theme="cobble"] button.nav, html[data-theme="cobble"] button.action,
+html[data-theme="cobble"] button.pvbtn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+
+/* ============================================================
+   10 · 默认 default —— v6 墨绿石灰 + 铜金（2026-11-15 W2-18）
+   新装用户的默认；老用户已存的 darkgold 等主题不受影响。
+   ============================================================ */
+html[data-theme="default"] {
+  --bg-root: #0b100e; --bg-left: #0f1512; --bg-panel: #151c18; --bg-item: #1b241f;
+  --bg-raised: #212c26; --bg-hover: #28352e; --bg-sunken: #070b09; --bg-code: #070b09;
+  --text-main: #f0eadf; --text-body: #d3ccbd; --text-sub: #aaa698; --text-dim: #8d9184; --text-off: #5f665d;
+  --gold: #d6b16d; --gold-bright: #eac887; --gold-deep: #9f7a44; --gold-border: #6d5834; --gold-bg: #2a2417;
+  --gold-glow: rgba(214, 177, 109, .3);
+  --border: #3a4a41; --border-dim: #2a3831; --border-soft: rgba(214, 177, 109, .12);
+  --ok: #8cc39a; --ok-bg: #1b2b20; --ok-border: #3c5a45;
+  --danger: #d47b65; --danger-bg: #2b1d18; --danger-border: #6e453a;
+  --warn: #d8b465; --info: #82b4ca;
+  --r-md: 8px; --r-sm: 6px; --r-lg: 12px; --r-xs: 3px;
+  --font-title: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --app-bg:
+    radial-gradient(1100px 640px at 50% -6%, rgba(120, 160, 140, .10), transparent 66%),
+    radial-gradient(900px 560px at 8% 108%, rgba(80, 120, 100, .08), transparent 70%);
+  --hdr-bg: linear-gradient(180deg, #17211c 0%, #0f1612 100%);
+  --main-bg:
+    radial-gradient(900px 560px at 50% 26%, rgba(214, 177, 109, .08), transparent 68%),
+    radial-gradient(1200px 720px at 50% 112%, rgba(0, 0, 0, .55), transparent 60%),
+    var(--bg-root);
+}
+html[data-theme="default"] .card {
+  box-shadow: inset 0 1px 0 rgba(240, 234, 223, .04), 0 6px 18px rgba(0, 0, 0, .35);
+}
+html[data-theme="default"] #appHeader { border-bottom-color: var(--gold-border); }

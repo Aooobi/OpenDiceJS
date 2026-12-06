@@ -1,0 +1,210 @@
+{
+  "_note": "手写能力模板（种子库）。能力 = 「不是攻击动作」的东西：特质 / 传奇 / 反应 / 附赠 / 施法 / 多重攻击。片 3 起由 gen-monsters.js 按 (中文名) 复用并生长。",
+  "version": "2026-10-10",
+  "abilities": [
+    {
+      "id": "ab-multiattack",
+      "name": "多重攻击",
+      "en": "Multiattack",
+      "kind": "multiattack",
+      "params": [
+        "count"
+      ],
+      "def": {
+        "count": 2
+      },
+      "effects": {
+        "multiAttack": 2
+      },
+      "source": "MM",
+      "desc": "官方：这个动作里发动 N 次攻击。引擎已有 `multiAttack` 通道（战斗单位 `c.hits` 段数化）。"
+    },
+    {
+      "id": "ab-legendary-actions",
+      "name": "传奇动作",
+      "en": "Legendary Actions",
+      "kind": "legendary",
+      "params": [
+        "count"
+      ],
+      "def": {
+        "count": 3
+      },
+      "effects": {
+        "legendaryActions": 3
+      },
+      "source": "MM",
+      "desc": "官方：每轮 N 个传奇动作，只能在该生物回合结束时用。**本轮只做「池 + 手动/AI 用 + 日志」**（时机自动插入写进待办）。"
+    },
+    {
+      "id": "ab-legendary-resistance",
+      "name": "传奇抗性",
+      "en": "Legendary Resistance",
+      "kind": "trait",
+      "params": [
+        "uses"
+      ],
+      "def": {
+        "uses": 3
+      },
+      "effects": {
+        "legendaryResistance": 3
+      },
+      "source": "MM",
+      "desc": "官方：豁免失败时改为成功，每天 N 次。引擎侧由 `_resolveSave` 失败路径消费（本轮仅怪物 AI 自动改判 + 日志）。"
+    },
+    {
+      "id": "ab-magic-resistance",
+      "name": "魔法抗性",
+      "en": "Magic Resistance",
+      "kind": "trait",
+      "params": [],
+      "def": {},
+      "effects": {
+        "saveAdvantage": [
+          "spell"
+        ]
+      },
+      "source": "MM",
+      "desc": "官方：对抗法术与其他魔法效果的豁免具有优势。引擎侧 = `saveAdvantage:['spell']` —— 伪 tag `spell` 由「来源技能是法术/戏法」喂给（与 `_formSaveAdvantage` 同一把尺子）。"
+    },
+    {
+      "id": "ab-spellcasting",
+      "name": "施法",
+      "en": "Spellcasting",
+      "kind": "spell",
+      "params": [
+        "skills",
+        "spellPlan"
+      ],
+      "def": {},
+      "effects": {},
+      "source": "MM",
+      "desc": "官方施法块：戏法（随意）+ 各环法术位。本轮落成 `extraSkills`（技能 id 引用）+ `spellPlan`（原文档位，供 AI/LLM 参考，不进技能条）。"
+    },
+    {
+      "id": "ab-innate-spellcasting",
+      "name": "天生施法",
+      "en": "Innate Spellcasting",
+      "kind": "spell",
+      "params": [
+        "skills",
+        "spellPlan"
+      ],
+      "def": {},
+      "effects": {},
+      "source": "MM",
+      "desc": "天生施法（不占法术位、成分简化）：与「施法」同管道，怪物战斗施法本来就不查法术位。"
+    },
+    {
+      "id": "ab-regeneration",
+      "name": "再生",
+      "en": "Regeneration",
+      "kind": "trait",
+      "params": [
+        "dice"
+      ],
+      "def": {
+        "dice": "10"
+      },
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：每回合开始恢复 N 点生命（强酸/火焰伤害会抑制一轮）。⚠ **引擎暂无「每回合再生」通道**（不写进 effects 冒充已实现）—— 先作为数据 + 面板展示，写进待办。"
+    },
+    {
+      "id": "ab-turn-resistance",
+      "name": "驱散抗性",
+      "en": "Turn Resistance",
+      "kind": "trait",
+      "params": [],
+      "def": {},
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：对抗「驱散不死」的豁免具有优势。⚠ 原型没有驱散机制（牧师驱散不死未实现）⇒ 仅数据。"
+    },
+    {
+      "id": "ab-undead-fortitude",
+      "name": "不死坚韧",
+      "en": "Undead Fortitude",
+      "kind": "trait",
+      "params": [
+        "dc"
+      ],
+      "def": {
+        "dc": 5
+      },
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：受到非光耀/非暴击伤害而生命归零时，做 DC 5 + 所受伤害的体质豁免，成功则留 1 点。⚠ 引擎暂无「濒死续命」通道 ⇒ 仅数据（写进待办）。"
+    },
+    {
+      "id": "ab-pack-tactics",
+      "name": "群体战术",
+      "en": "Pack Tactics",
+      "kind": "trait",
+      "params": [],
+      "def": {},
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：目标 5 尺内有至少一名未失能的同伴时，攻击检定有优势。⚠ 引擎的攻击优势由技能/效果提供，此特性暂作数据。"
+    },
+    {
+      "id": "ab-sunlight-sensitivity",
+      "name": "阳光敏感",
+      "en": "Sunlight Sensitivity",
+      "kind": "trait",
+      "params": [],
+      "def": {},
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：在阳光下时攻击检定与依赖视觉的感知检定有劣势。原型**没有光照模型**（刻意舍弃）⇒ 仅数据。"
+    },
+    {
+      "id": "ab-keen-hearing",
+      "name": "敏锐听觉",
+      "en": "Keen Hearing",
+      "kind": "trait",
+      "params": [
+        "skill"
+      ],
+      "def": {
+        "skill": "perception"
+      },
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：依赖听觉的感知检定有优势。原型没有技能检定优势通道 ⇒ 仅数据 + LLM 参考。"
+    },
+    {
+      "id": "ab-charge",
+      "name": "冲锋",
+      "en": "Charge",
+      "kind": "trait",
+      "params": [
+        "dice",
+        "dc"
+      ],
+      "def": {
+        "dice": "2d6",
+        "dc": 13
+      },
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：直线冲向目标 10 尺后命中，额外伤害且目标力量豁免否则倒地。原型无「冲锋位移」判定 ⇒ 仅数据。"
+    },
+    {
+      "id": "ab-pounce",
+      "name": "猛扑",
+      "en": "Pounce",
+      "kind": "trait",
+      "params": [
+        "dc"
+      ],
+      "def": {
+        "dc": 12
+      },
+      "effects": {},
+      "source": "MM",
+      "desc": "官方：冲锋后命中可附赠一次爪击，目标力量豁免否则倒地。同上：位移判定缺失 ⇒ 仅数据。"
+    }
+  ]
+}

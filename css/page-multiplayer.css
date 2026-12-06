@@ -1,0 +1,35 @@
+/* ==== 多人 · 从 css/style.css 按页拆出（W2-16，2026-11-15） ====
+   只搬不改；加载顺序 = style.css → 本文件 → themes.css/v6-*.css。
+   ⚠ 删除本文件会让对应页面退回基础样式（不报错，但版式会塌）；回滚见 git tag w2-16-before-css。
+   ============================================================ */
+/* ================= 多人（03） ================= */
+.mp-block { max-width: 720px; margin: 0 auto 16px; }
+.room-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 8px;
+  background: var(--bg-item); border: 1px solid var(--border); border-radius: 8px;
+}
+.room-row .r-main { flex: 1; min-width: 0; }
+.room-row .r-n { font-size: 15px; font-weight: 600; }
+.room-row .r-s { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+.player-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 6px;
+  background: var(--bg-item); border: 1px solid var(--border); border-radius: 6px;
+}
+.player-row .p-ok { color: var(--ok); }
+.player-row .p-wait { color: var(--text-dim); }
+/* 4 槽位卡（2026-08-28：房主/客机共用的队伍槽位视图） */
+.mp-slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.mp-slot {
+  padding: 10px 12px; background: var(--bg-item); border: 1px solid var(--border);
+  border-radius: 8px; display: flex; flex-direction: column; gap: 4px; min-height: 76px;
+}
+.mp-slot.off { opacity: 0.55; border-style: dashed; }
+.ms-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ms-name { font-size: 14px; font-weight: 600; }
+.ms-sub { font-size: 12px; color: var(--text-sub); }
+.ms-btn { margin-top: 2px; }
+.ms-btn .action { padding: 3px 8px; font-size: 11px; }
+/* 自己的槽位卡 = 角色入口（可点击高亮） */
+.mp-slot.pick { cursor: pointer; border-color: var(--gold-border); }
+.mp-slot.pick:hover { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+

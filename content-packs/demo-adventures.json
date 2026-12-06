@@ -1,0 +1,1043 @@
+{
+  "generatedAt": "2026-11-15",
+  "license": "self-written (CC0-1.0)",
+  "books": [
+    {
+      "script": {
+        "id": "demo-lamp-sheep",
+        "name": "灯下的失踪羊",
+        "description": "灰溪村的三夜：羊群、林间脚印、旧井底的低语。1 级入门冒险，3 章。",
+        "worldview": "灰溪村靠牧羊和一条旧商路过活。最近三夜，羊圈里的羊一只只消失，村里开始传说井底有东西在学人说话。",
+        "opening": "你们在灰溪村的旅店落脚，牧羊人阿岚冲进门，说今晚又少了一只羊，而且雪地上没有野兽的脚印。",
+        "openingLine": "灯油快烧尽了，灰溪村的夜里，羊圈外传来第三声敲门。",
+        "goal": "查清羊群失踪的真相，处理旧井下的低语者，让灰溪村重新睡个安稳觉。",
+        "endCondition": "井底的低语被平息，牧羊人找回最后一只羊，村民愿意重新开井。",
+        "style": "",
+        "extra": ""
+      },
+      "regions": [
+        {
+          "id": "d1-village",
+          "name": "灰溪村",
+          "kind": "town",
+          "level": 1,
+          "from": "",
+          "links": [
+            "d1-forest"
+          ],
+          "desc": "坡地上的小村，木屋围着羊圈，旅店门口挂着一盏总也修不好的风灯。",
+          "chapters": [
+            1,
+            3
+          ],
+          "chapterNotes": {
+            "1": "羊圈和旅店都在这里，失踪从夜里开始。",
+            "3": "井水恢复后，村民在旅店前点起灯。"
+          }
+        },
+        {
+          "id": "d1-forest",
+          "name": "低语林",
+          "kind": "forest",
+          "level": 1,
+          "from": "d1-village",
+          "links": [
+            "d1-village",
+            "d1-well"
+          ],
+          "desc": "村后的针叶林，雪地上有拖痕，树枝上挂着羊毛。",
+          "chapters": [
+            1,
+            2
+          ],
+          "chapterNotes": {
+            "1": "追逐羊的痕迹进入林边。",
+            "2": "脚印绕向旧井。"
+          }
+        },
+        {
+          "id": "d1-well",
+          "name": "旧井",
+          "kind": "cave",
+          "level": 1,
+          "from": "d1-forest",
+          "links": [
+            "d1-forest"
+          ],
+          "desc": "废弃的石井，井壁刻着早已看不清的祷文，井底有风。",
+          "chapters": [
+            2,
+            3
+          ],
+          "chapterNotes": {
+            "2": "井口有新拖痕。",
+            "3": "低语从井底传来。"
+          }
+        }
+      ],
+      "npcs": [
+        {
+          "id": "d1-shepherd",
+          "name": "阿岚",
+          "role": "牧羊人",
+          "region": "d1-village",
+          "desc": "年轻的牧羊人，急得说不出完整的话；她记得每只羊的名字。",
+          "chapters": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "d1-innkeeper",
+          "name": "鲁恩",
+          "role": "旅店老板",
+          "region": "d1-village",
+          "desc": "灰溪村旅店老板，风灯是他祖父留下的；他愿意用热汤换真话。",
+          "chapters": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "d1-wellkeeper",
+          "name": "玛莎",
+          "role": "守井人",
+          "region": "d1-well",
+          "desc": "住在井边的老妇人，知道井底祷文的来历，但不愿提起。",
+          "chapters": [
+            2,
+            3
+          ]
+        }
+      ],
+      "chapters": [
+        {
+          "index": 1,
+          "title": "第三声敲门",
+          "goal": "在村里问清失踪的细节，找到第一串痕迹。",
+          "levelRange": [
+            1,
+            1
+          ],
+          "summary": "羊圈没有血迹，只有一串从林边返回的湿脚印。",
+          "beats": [
+            "阿岚冲进旅店",
+            "查看羊圈",
+            "林边找到羊毛"
+          ],
+          "regions": [
+            "d1-village",
+            "d1-forest"
+          ],
+          "npcs": [
+            "d1-shepherd",
+            "d1-innkeeper"
+          ],
+          "encounters": [
+            {
+              "id": "d1-wolves",
+              "label": "林边的狼群",
+              "region": "d1-forest",
+              "enemies": [
+                {
+                  "type": "狼",
+                  "count": 2
+                }
+              ],
+              "trigger": [
+                "狼",
+                "林边"
+              ],
+              "note": "狼群被羊血吸引，但不是抓走羊的元凶。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d1-tracks",
+              "name": "没有爪印的拖痕",
+              "keywords": [
+                "脚印",
+                "拖痕",
+                "羊毛"
+              ],
+              "content": "雪地上有一条笔直拖痕，两边没有爪印，像有人在雪下拖着什么走。",
+              "howToGet": "查看羊圈后的雪地",
+              "npcs": [
+                "d1-shepherd"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d1-main",
+              "title": "找回失踪的羊",
+              "desc": "沿着拖痕找到旧井。"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "林中的羊毛",
+          "goal": "穿过低语林，找到拖痕的尽头，问守井人井的来历。",
+          "levelRange": [
+            1,
+            1
+          ],
+          "summary": "脚印绕开狼窝，直奔旧井；井口有新鲜的羊毛。",
+          "beats": [
+            "林间追踪",
+            "哥布林抢食",
+            "井边遇到玛莎"
+          ],
+          "regions": [
+            "d1-forest",
+            "d1-well"
+          ],
+          "npcs": [
+            "d1-shepherd",
+            "d1-wellkeeper"
+          ],
+          "encounters": [
+            {
+              "id": "d1-goblins",
+              "label": "抢食的哥布林",
+              "region": "d1-forest",
+              "enemies": [
+                {
+                  "type": "哥布林",
+                  "count": 3
+                }
+              ],
+              "trigger": [
+                "哥布林",
+                "抢羊"
+              ],
+              "note": "哥布林只是捡食，真正拖走羊的东西在井里。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d1-ash",
+              "name": "井沿的白灰",
+              "keywords": [
+                "白灰",
+                "井沿",
+                "祷文"
+              ],
+              "content": "井沿有一圈白色灰烬，和玛莎灶台里的灰一样。",
+              "howToGet": "检查井沿",
+              "npcs": [
+                "d1-wellkeeper"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d1-main",
+              "title": "找回失踪的羊",
+              "desc": "下井看看。"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "井底的低语",
+          "goal": "下到旧井，处理模仿人声的泥怪，找回最后一只羊。",
+          "levelRange": [
+            1,
+            1
+          ],
+          "summary": "井底是一只靠回声捕食的灰泥怪；它学阿岚的声音，把羊引进井里。",
+          "beats": [
+            "井底回声",
+            "泥怪现形",
+            "救出最后一只羊"
+          ],
+          "regions": [
+            "d1-well",
+            "d1-village"
+          ],
+          "npcs": [
+            "d1-wellkeeper",
+            "d1-innkeeper"
+          ],
+          "encounters": [
+            {
+              "id": "d1-ooze",
+              "label": "井底低语",
+              "region": "d1-well",
+              "enemies": [
+                {
+                  "type": "灰泥怪",
+                  "count": 1
+                }
+              ],
+              "trigger": [
+                "低语",
+                "井底"
+              ],
+              "note": "灰泥怪躲在井壁后，用回声引诱猎物。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d1-song",
+              "name": "没有词的歌",
+              "keywords": [
+                "歌",
+                "回声",
+                "低语"
+              ],
+              "content": "井底的回声只会重复最后几个字；它并不是人在说话。",
+              "howToGet": "在井底听回声",
+              "npcs": [
+                "d1-wellkeeper"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d1-main",
+              "title": "找回失踪的羊",
+              "desc": "把羊带回村里。"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "d1-lantern",
+          "name": "鲁恩的风灯",
+          "desc": "修不好的旧风灯，提在手里能照亮井壁的祷文。",
+          "keywords": [
+            "风灯",
+            "灯"
+          ]
+        }
+      ]
+    },
+    {
+      "script": {
+        "id": "demo-salt-bell",
+        "name": "盐港的无钟之夜",
+        "description": "盐港的钟楼停了三天，潮水却每夜上涨。3 级冒险，3 章。",
+        "worldview": "盐港靠潮汐和盐仓活着。钟声指挥开闸，钟停之后，码头开始出现不该出现的脚印。",
+        "opening": "你们抵达盐港时，正赶上第三夜无钟。码头管事把一枚湿透的钟摆塞进你们手里，说钟楼里没有人。",
+        "openingLine": "潮水已经漫过第一级台阶，盐港却听不见一声钟响。",
+        "goal": "查明钟楼停摆与潮汐异常的原因，阻止有人在蓄水池里唤醒潮汐祭坛。",
+        "endCondition": "钟声重新响起，蓄水池的祭坛被关闭，盐港的潮水回到正常水位。",
+        "style": "",
+        "extra": ""
+      },
+      "regions": [
+        {
+          "id": "d2-port",
+          "name": "盐港码头",
+          "kind": "town",
+          "level": 3,
+          "from": "",
+          "links": [
+            "d2-tower"
+          ],
+          "desc": "盐仓和渔船挤在石堤边，空气里全是盐和鱼腥。",
+          "chapters": [
+            1
+          ],
+          "chapterNotes": {}
+        },
+        {
+          "id": "d2-tower",
+          "name": "停摆钟楼",
+          "kind": "tower",
+          "level": 3,
+          "from": "d2-port",
+          "links": [
+            "d2-port",
+            "d2-cistern"
+          ],
+          "desc": "钟楼的木梯被海水泡胀，钟摆不见了，墙上留着盐霜画的潮纹。",
+          "chapters": [
+            1,
+            2
+          ],
+          "chapterNotes": {
+            "1": "钟摆被拆走。",
+            "2": "潮纹指向蓄水池。"
+          }
+        },
+        {
+          "id": "d2-cistern",
+          "name": "潮汐蓄水池",
+          "kind": "cave",
+          "level": 3,
+          "from": "d2-tower",
+          "links": [
+            "d2-tower",
+            "d2-shrine"
+          ],
+          "desc": "石砌的旧蓄水池，水面上浮着一层发光的盐。",
+          "chapters": [
+            2,
+            3
+          ],
+          "chapterNotes": {
+            "2": "水下有密道。",
+            "3": "祭坛在水位下。"
+          }
+        },
+        {
+          "id": "d2-shrine",
+          "name": "潮汐祭坛",
+          "kind": "temple",
+          "level": 3,
+          "from": "d2-cistern",
+          "links": [
+            "d2-cistern"
+          ],
+          "desc": "被海水半淹的祭坛，石槽里刻着三圈潮汐刻度。",
+          "chapters": [
+            3
+          ],
+          "chapterNotes": {}
+        }
+      ],
+      "npcs": [
+        {
+          "id": "d2-bellmaker",
+          "name": "伊尔莎",
+          "role": "钟表匠",
+          "region": "d2-tower",
+          "desc": "盐港最后的钟表匠，手指被盐蚀出白痕；她坚持钟不是坏了，是被拆了。",
+          "chapters": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "d2-dockmaster",
+          "name": "哈根",
+          "role": "码头管事",
+          "region": "d2-port",
+          "desc": "管着盐仓和闸门的人，嘴硬心软；他隐瞒了夜里看到的潮纹。",
+          "chapters": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "d2-tidepriest",
+          "name": "奈里",
+          "role": "潮汐祭司",
+          "region": "d2-shrine",
+          "desc": "守着旧祭坛的祭司，声称钟声会打断潮汐的“呼吸”。",
+          "chapters": [
+            2,
+            3
+          ]
+        }
+      ],
+      "chapters": [
+        {
+          "index": 1,
+          "title": "没有钟声的码头",
+          "goal": "在码头询问钟楼停摆的细节，进入钟楼。",
+          "levelRange": [
+            3,
+            3
+          ],
+          "summary": "钟楼里没有尸体，只有被拆走的钟摆和一圈盐霜潮纹。",
+          "beats": [
+            "码头问话",
+            "钟楼查看",
+            "发现被拆的钟摆"
+          ],
+          "regions": [
+            "d2-port",
+            "d2-tower"
+          ],
+          "npcs": [
+            "d2-bellmaker",
+            "d2-dockmaster"
+          ],
+          "encounters": [
+            {
+              "id": "d2-thugs",
+              "label": "盐仓里的强盗",
+              "region": "d2-port",
+              "enemies": [
+                {
+                  "type": "强盗",
+                  "count": 3
+                }
+              ],
+              "trigger": [
+                "盐仓",
+                "抢劫"
+              ],
+              "note": "有人趁乱偷盐，和钟楼案不是一伙。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d2-bell",
+              "name": "湿透的钟摆",
+              "keywords": [
+                "钟摆",
+                "钟楼",
+                "盐霜"
+              ],
+              "content": "钟摆被人拆下，摆锤上刻着一道潮汐刻度。",
+              "howToGet": "检查钟楼机括",
+              "npcs": [
+                "d2-bellmaker"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d2-main",
+              "title": "让钟声回来",
+              "desc": "找出拆钟的人。"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "盐霜潮纹",
+          "goal": "追查潮纹，进入蓄水池，找到被藏起的钟摆。",
+          "levelRange": [
+            3,
+            3
+          ],
+          "summary": "钟楼墙上的潮纹与蓄水池水位一致，水下有密道。",
+          "beats": [
+            "解读潮纹",
+            "下水",
+            "发现祭坛"
+          ],
+          "regions": [
+            "d2-tower",
+            "d2-cistern"
+          ],
+          "npcs": [
+            "d2-bellmaker",
+            "d2-tidepriest"
+          ],
+          "encounters": [
+            {
+              "id": "d2-skeletons",
+              "label": "水下的旧守卫",
+              "region": "d2-cistern",
+              "enemies": [
+                {
+                  "type": "骷髅",
+                  "count": 3
+                }
+              ],
+              "trigger": [
+                "水鬼",
+                "守卫"
+              ],
+              "note": "旧守卫被潮汐祭坛唤醒。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d2-tide",
+              "name": "倒流的潮痕",
+              "keywords": [
+                "潮痕",
+                "水位",
+                "蓄水池"
+              ],
+              "content": "水位线在倒着爬，祭坛在把潮水往上拉。",
+              "howToGet": "观察蓄水池壁",
+              "npcs": [
+                "d2-tidepriest"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d2-main",
+              "title": "让钟声回来",
+              "desc": "关闭祭坛。"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "潮汐祭坛",
+          "goal": "阻止潮汐祭司完成仪式，把钟摆带回钟楼。",
+          "levelRange": [
+            3,
+            3
+          ],
+          "summary": "祭司不是主谋，但仪式已经停不下来；祭坛的盐槽里藏着钟摆。",
+          "beats": [
+            "祭坛对峙",
+            "盐槽取钟摆",
+            "钟声复鸣"
+          ],
+          "regions": [
+            "d2-cistern",
+            "d2-shrine",
+            "d2-port"
+          ],
+          "npcs": [
+            "d2-tidepriest",
+            "d2-dockmaster"
+          ],
+          "encounters": [
+            {
+              "id": "d2-cultists",
+              "label": "潮汐信徒",
+              "region": "d2-shrine",
+              "enemies": [
+                {
+                  "type": "邪教徒",
+                  "count": 4
+                }
+              ],
+              "trigger": [
+                "信徒",
+                "祭坛"
+              ],
+              "note": "信徒相信钟声会杀死潮汐。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d2-priest",
+              "name": "祭坛下的账本",
+              "keywords": [
+                "账本",
+                "盐仓",
+                "钟楼"
+              ],
+              "content": "账本记着有人出钱让祭司停钟，为的是让盐价上涨。",
+              "howToGet": "搜祭坛",
+              "npcs": [
+                "d2-dockmaster"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d2-main",
+              "title": "让钟声回来",
+              "desc": "把钟摆挂回去。"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "d2-plumb",
+          "name": "刻潮钟摆",
+          "desc": "湿透的旧钟摆，摆锤上刻着三道潮汐刻度。",
+          "keywords": [
+            "钟摆",
+            "潮汐"
+          ]
+        }
+      ]
+    },
+    {
+      "script": {
+        "id": "demo-ash-crown",
+        "name": "灰烬王冠",
+        "description": "边境哨所失联，灰烬大厅里有人戴上了旧王冠。5 级冒险，4 章。",
+        "worldview": "北境旧王国的边境只剩一座哨所。灰烬王冠被埋在王座下，传说戴上它的人会听见所有战死者的名字。",
+        "opening": "哨所的烽火灭了三天。你们抵达时，雪地上只有一排向内的脚印，没有一个向外。",
+        "openingLine": "风从王座大厅的方向吹来，带着灰和铁锈的味道。",
+        "goal": "进入旧要塞，查明哨所失联的原因，取下灰烬王冠并让死者安息。",
+        "endCondition": "王冠被封印或带走，灰烬骑士得到安息，边境哨所重新点起烽火。",
+        "style": "",
+        "extra": ""
+      },
+      "regions": [
+        {
+          "id": "d3-outpost",
+          "name": "边境哨所",
+          "kind": "fort",
+          "level": 5,
+          "from": "",
+          "links": [
+            "d3-hall"
+          ],
+          "desc": "半塌的石哨所，炉火早灭，墙上还挂着冻硬的斗篷。",
+          "chapters": [
+            1,
+            4
+          ],
+          "chapterNotes": {
+            "1": "哨所无人，脚印向内。",
+            "4": "烽火重新点起。"
+          }
+        },
+        {
+          "id": "d3-hall",
+          "name": "灰烬大厅",
+          "kind": "ruin",
+          "level": 5,
+          "from": "d3-outpost",
+          "links": [
+            "d3-outpost",
+            "d3-crypt"
+          ],
+          "desc": "旧王座大厅，地面铺着灰，梁上挂着褪色的旗。",
+          "chapters": [
+            1,
+            2
+          ],
+          "chapterNotes": {
+            "1": "逃兵在这里点起篝火。",
+            "2": "王座下露出墓道。"
+          }
+        },
+        {
+          "id": "d3-crypt",
+          "name": "王冠墓室",
+          "kind": "crypt",
+          "level": 5,
+          "from": "d3-hall",
+          "links": [
+            "d3-hall",
+            "d3-throne"
+          ],
+          "desc": "石棺排成两列，中央空着一座没有盖的棺。",
+          "chapters": [
+            2,
+            3
+          ],
+          "chapterNotes": {
+            "2": "空棺上有新鲜灰烬。",
+            "3": "铁门通向王座。"
+          }
+        },
+        {
+          "id": "d3-throne",
+          "name": "余烬王座",
+          "kind": "ruin",
+          "level": 5,
+          "from": "d3-crypt",
+          "links": [
+            "d3-crypt"
+          ],
+          "desc": "王座由烧黑的石头砌成，扶手上嵌着半融的王冠。",
+          "chapters": [
+            3
+          ],
+          "chapterNotes": {}
+        }
+      ],
+      "npcs": [
+        {
+          "id": "d3-quartermaster",
+          "name": "老兵科恩",
+          "role": "哨所军需官",
+          "region": "d3-outpost",
+          "desc": "唯一还活着的哨兵，躲在储藏室里，反复说“他们戴着王冠走进去了”。",
+          "chapters": [
+            1,
+            4
+          ]
+        },
+        {
+          "id": "d3-archaeologist",
+          "name": "学者维拉",
+          "role": "王室考古学者",
+          "region": "d3-hall",
+          "desc": "她来研究旧王冠，却先一步被灰烬骑士抓住；她知道王冠的代价。",
+          "chapters": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "d3-ashknight",
+          "name": "灰烬骑士",
+          "role": "旧王国最后的守卫",
+          "region": "d3-throne",
+          "desc": "盔甲里没有身体，只有灰和一枚不肯熄灭的誓言；他相信王冠能让死者复归。",
+          "chapters": [
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "chapters": [
+        {
+          "index": 1,
+          "title": "没有回来的哨兵",
+          "goal": "进入哨所，找到幸存者，弄清脚印为什么只向内。",
+          "levelRange": [
+            5,
+            5
+          ],
+          "summary": "哨所没有战斗痕迹，只有一排向内脚印和储藏室里发抖的老兵。",
+          "beats": [
+            "检查哨所",
+            "找到科恩",
+            "听见大厅里的灰烬声"
+          ],
+          "regions": [
+            "d3-outpost",
+            "d3-hall"
+          ],
+          "npcs": [
+            "d3-quartermaster",
+            "d3-archaeologist"
+          ],
+          "encounters": [
+            {
+              "id": "d3-orcs",
+              "label": "盘踞大厅的兽人",
+              "region": "d3-hall",
+              "enemies": [
+                {
+                  "type": "兽人",
+                  "count": 4
+                }
+              ],
+              "trigger": [
+                "兽人",
+                "大厅"
+              ],
+              "note": "兽人不是主谋，它们在翻找王冠。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d3-footprints",
+              "name": "只向内的脚印",
+              "keywords": [
+                "脚印",
+                "雪地",
+                "哨所"
+              ],
+              "content": "所有脚印都朝要塞里走，没有一串离开。",
+              "howToGet": "查看哨所外雪地",
+              "npcs": [
+                "d3-quartermaster"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d3-main",
+              "title": "取下灰烬王冠",
+              "desc": "进入大厅。"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "灰烬大厅",
+          "goal": "穿过大厅，找到王座下的墓道，救出学者维拉。",
+          "levelRange": [
+            5,
+            5
+          ],
+          "summary": "学者被绑在王座下；墓道入口在空棺后面。",
+          "beats": [
+            "大厅战斗",
+            "救出维拉",
+            "打开墓道"
+          ],
+          "regions": [
+            "d3-hall",
+            "d3-crypt"
+          ],
+          "npcs": [
+            "d3-archaeologist",
+            "d3-ashknight"
+          ],
+          "encounters": [
+            {
+              "id": "d3-dwarves",
+              "label": "灰矮人掘墓者",
+              "region": "d3-crypt",
+              "enemies": [
+                {
+                  "type": "灰矮人",
+                  "count": 4
+                }
+              ],
+              "trigger": [
+                "灰矮人",
+                "墓道"
+              ],
+              "note": "灰矮人受雇挖开王冠墓室。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d3-crown",
+              "name": "空棺里的王冠印",
+              "keywords": [
+                "王冠",
+                "空棺",
+                "灰烬"
+              ],
+              "content": "空棺内有一圈王冠压出的灰印，王冠已经被戴走。",
+              "howToGet": "检查空棺",
+              "npcs": [
+                "d3-archaeologist"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d3-main",
+              "title": "取下灰烬王冠",
+              "desc": "追进墓室。"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "王冠墓室",
+          "goal": "找到灰烬骑士，阻止他把王冠戴到死者头上。",
+          "levelRange": [
+            5,
+            5
+          ],
+          "summary": "骑士守着没有盖的棺，王冠让所有死者同时说话。",
+          "beats": [
+            "墓室低语",
+            "骑士现身",
+            "王冠第一次发光"
+          ],
+          "regions": [
+            "d3-crypt",
+            "d3-throne"
+          ],
+          "npcs": [
+            "d3-ashknight",
+            "d3-archaeologist"
+          ],
+          "encounters": [
+            {
+              "id": "d3-skeletons",
+              "label": "被唤醒的旧卫",
+              "region": "d3-crypt",
+              "enemies": [
+                {
+                  "type": "骷髅",
+                  "count": 6
+                }
+              ],
+              "trigger": [
+                "骷髅",
+                "旧卫"
+              ],
+              "note": "王冠把墓室里的死者都叫了起来。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d3-oath",
+              "name": "骑士的誓言",
+              "keywords": [
+                "誓言",
+                "骑士",
+                "王冠"
+              ],
+              "content": "骑士不是复活，他是在履行“守到国王回来”的誓言；王冠让他以为所有死者都是国王。",
+              "howToGet": "与骑士对话",
+              "npcs": [
+                "d3-ashknight"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d3-main",
+              "title": "取下灰烬王冠",
+              "desc": "进入王座厅。"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "余烬王座",
+          "goal": "在余烬王座上取下王冠，选择封印或带走它，让哨所重新点火。",
+          "levelRange": [
+            5,
+            5
+          ],
+          "summary": "王座厅的灰烬像雪一样落下；骑士最后只想听一句“可以休息了”。",
+          "beats": [
+            "王座决战",
+            "取下王冠",
+            "点起烽火"
+          ],
+          "regions": [
+            "d3-throne",
+            "d3-outpost"
+          ],
+          "npcs": [
+            "d3-ashknight",
+            "d3-quartermaster"
+          ],
+          "encounters": [
+            {
+              "id": "d3-cyclops",
+              "label": "王座前的独眼巨人",
+              "region": "d3-throne",
+              "enemies": [
+                {
+                  "type": "独眼巨人",
+                  "count": 1
+                }
+              ],
+              "trigger": [
+                "独眼巨人",
+                "王座"
+              ],
+              "note": "巨人被王冠的灰烬吸引，守在王座前。"
+            }
+          ],
+          "clues": [
+            {
+              "id": "d3-ash",
+              "name": "王冠的灰",
+              "keywords": [
+                "王冠",
+                "灰",
+                "名字"
+              ],
+              "content": "王冠内侧刻满名字，每一个名字都在灰里重复。",
+              "howToGet": "检查王冠",
+              "npcs": [
+                "d3-ashknight"
+              ]
+            }
+          ],
+          "quests": [
+            {
+              "id": "d3-main",
+              "title": "取下灰烬王冠",
+              "desc": "让边境重新安静。"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "d3-crown-item",
+          "name": "灰烬王冠",
+          "desc": "烧黑的金冠，内侧刻满旧王国死者的名字。",
+          "keywords": [
+            "王冠",
+            "灰烬"
+          ]
+        }
+      ]
+    }
+  ]
+}

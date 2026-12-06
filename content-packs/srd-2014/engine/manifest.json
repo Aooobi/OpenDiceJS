@@ -1,0 +1,78 @@
+{
+  "format": "opencontent",
+  "version": 1,
+  "id": "srd-2014",
+  "name": "SRD 5.1 核心引擎",
+  "kind": "core",
+  "edition": "2014",
+  "license": "CC-BY-4.0",
+  "source": {
+    "url": "https://dnd.wizards.com/resources/systems-reference-document",
+    "author": "Wizards of the Coast",
+    "homepage": "",
+    "note": "SRD 5.1; attribution required."
+  },
+  "attribution": "This work includes material taken from the System Reference Document 5.1 by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "counts": {
+    "races": 9,
+    "classes": 12,
+    "subclasses": 12,
+    "backgrounds": 1,
+    "spells": 8,
+    "items": 402,
+    "monsters": 327,
+    "skills": 256
+  },
+  "files": [
+    {
+      "path": "core.js",
+      "size": 694930,
+      "sha256": "cfbd4818a605be6f12381eaa6b0b65f9496d36dee1d5ba18e3513b515756bea0"
+    },
+    {
+      "path": "monsters/5etools-cm.js",
+      "size": 1150,
+      "sha256": "bea4ccd00611416184b009779604e068fc578d9821398e9b279d80300c49397e"
+    },
+    {
+      "path": "monsters/5etools-mabjov.js",
+      "size": 4051,
+      "sha256": "2ee7b5d5c00cef7c81a40f667ce8bd90c2dabf126dfaab2f044d5d713dd2286b"
+    },
+    {
+      "path": "monsters/5etools-mm.js",
+      "size": 941843,
+      "sha256": "204ee01300ab9b856a8a25ab50fd054c2392b6a2c8c5f579a7977619d64325b1"
+    },
+    {
+      "path": "monsters/5etools-psk.js",
+      "size": 2356,
+      "sha256": "95f8bea87dcf091552b6c8a0352152c2e8ef465072e2d1b8141c6b2f5d9fa1c8"
+    },
+    {
+      "path": "monsters/5etools-psx.js",
+      "size": 1123,
+      "sha256": "20d4702497bd5104c87b6690b5171905cf92e7731b34c51e051893b0dd5e04aa"
+    },
+    {
+      "path": "monsters/5etools-psz.js",
+      "size": 1869,
+      "sha256": "cb8d1bb9f282db60cb84b310e281a0aab1c3c420c805371ddac7c1decc6b4453"
+    },
+    {
+      "path": "monsters/5etools-wdh.js",
+      "size": 1115,
+      "sha256": "f02ac21c2cecff49599a88acf1cbc22895b2bb996d15384606e872d38bb2fb3a"
+    },
+    {
+      "path": "monsters/5etools-wtthc.js",
+      "size": 1147,
+      "sha256": "746908ba159eef2fe8aa80b72faf685195e59053f0b4976cd3c62ed11bc7e338"
+    },
+    {
+      "path": "monsters/index.js",
+      "size": 952455,
+      "sha256": "f394bc6f247c9c065b647fa939c4e66758ee43b346928ac161103301df16db92"
+    }
+  ]
+}

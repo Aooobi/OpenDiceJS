@@ -1,0 +1,84 @@
+/* ==== v6-shell.css · 外壳（顶栏 / 页脚 / 内容区 / 服务横幅） · 2026-11-15 ==== */
+/* 开源转向 W2-03：只覆盖生产外壳的"尺寸与质感"，不动布局结构与 DOM id。
+   规则全部挂在 html[data-v6="1"] 下 ⇒ 出问题时删掉这一行就能整体回退。 */
+html[data-v6="1"] #appHeader {
+  height: var(--h-top);
+  padding: 0 20px;
+  gap: 12px;
+  background: var(--hdr-bg);
+  border-bottom: 1px solid var(--line-2);
+  box-shadow: 0 1px 0 rgba(255,255,255,.03), 0 2px 14px rgba(0,0,0,.26);
+}
+html[data-v6="1"] #appHeader h1 {
+  font-size: 17px; font-weight: 700; letter-spacing: 1.6px; color: var(--brass);
+}
+html[data-v6="1"] #appHeader h1:hover { color: var(--brass-hi); }
+html[data-v6="1"] #appHeader #headerTitle {
+  background: none; border: 0; border-left: 1px solid var(--line-2);
+  border-radius: 0; padding: 0 0 0 14px; margin-left: 2px;
+  font-size: var(--fs-2); color: var(--tx-2); line-height: 18px; max-width: 42vw;
+}
+html[data-v6="1"] #verTag {
+  font: var(--fs-0)/1 var(--f-mono); letter-spacing: .04em; color: var(--tx-4);
+  border: 1px solid var(--line-1); border-radius: 2px; padding: 3px 5px;
+  background: none;
+}
+html[data-v6="1"] #appHeader .hdr-right { gap: 6px; }
+html[data-v6="1"] #appHeader .hdr-right .pvbtn {
+  height: 28px; padding: 0 10px; font-size: var(--fs-2);
+  background: rgba(255,255,255,.015); border-color: var(--line-1); border-radius: var(--r-1);
+}
+html[data-v6="1"] #appHeader .hdr-right .pvbtn:hover {
+  background: rgba(255,255,255,.045); border-color: var(--line-3); color: var(--tx-1);
+}
+html[data-v6="1"] #svcChip {
+  height: 28px; padding: 0 10px; border-radius: var(--r-pill);
+  border-color: var(--line-2); background: rgba(255,255,255,.02);
+  font-size: var(--fs-1);
+}
+html[data-v6="1"] #svcChip:hover { border-color: var(--line-3); }
+
+/* 服务离线横幅（生产 10-30 的文案与按钮保留，只换 v6 质感） */
+html[data-v6="1"] #svcBanner {
+  flex: 0 0 34px; min-height: 34px; padding: 0 18px; gap: 10px;
+  background: linear-gradient(90deg, var(--ember-bg), transparent 70%);
+  border-bottom: 1px solid var(--ember-line);
+  color: var(--ember); font-size: var(--fs-1);
+}
+html[data-v6="1"] #svcBanner .svc-txt { color: var(--tx-2); }
+html[data-v6="1"] #svcBanner .sb-dot, html[data-v6="1"] #svcBanner::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ember); box-shadow: 0 0 0 3px rgba(196,104,79,.14);
+}
+html[data-v6="1"] #svcBanner .pvbtn { height: 24px; padding: 0 9px; font-size: var(--fs-1); }
+
+/* 内容区与页脚（尺寸向 lab6 靠：页脚 58 / 页内边距 20-24） */
+html[data-v6="1"] .page-scroll { padding: 20px 24px 36px; }
+html[data-v6="1"] .pfoot {
+  height: var(--h-foot); padding: 0 20px;
+  background: var(--bg-panel); border-top: 1px solid var(--line-2);
+  box-shadow: none;
+}
+html[data-v6="1"] .pfoot .navmid { font-size: var(--fs-2); color: var(--tx-3); }
+html[data-v6="1"] .pfoot button.nav { min-width: 100px; }
+
+/* 滚动条（与 lab6 同一套） */
+html[data-v6="1"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-v6="1"] ::-webkit-scrollbar-thumb {
+  background: var(--line-3); border-radius: 99px;
+  border: 3px solid transparent; background-clip: content-box;
+}
+html[data-v6="1"] ::-webkit-scrollbar-thumb:hover { background: var(--brass-dim); background-clip: content-box; }
+
+/* 窄屏（与 lab6 的 1280 / 1080 断点一致） */
+@media (max-width: 1279px) {
+  html[data-v6="1"] .page-scroll { padding: 18px 20px 32px; }
+  html[data-v6="1"] .pfoot { padding: 0 16px; }
+  html[data-v6="1"] #appHeader #headerTitle { max-width: 36vw; }
+}
+@media (max-width: 1080px) {
+  html[data-v6="1"] .page-scroll { padding: 16px 16px 28px; }
+  html[data-v6="1"] #verTag { display: none; }
+  html[data-v6="1"] #appHeader h1 { font-size: 15.5px; letter-spacing: 1.2px; }
+  html[data-v6="1"] .pfoot .navmid { display: none; }
+}

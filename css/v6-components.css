@@ -1,0 +1,96 @@
+/* ==== v6-components.css · 通用组件（卡 / 按钮 / 标签 / 空态 / 表单） · 2026-11-15 ==== */
+/* 开源转向 W2-02/05。只在 v6 页面里用（类名 v6- 前缀），旧页面继续用旧类。
+   颜色/圆角/字号全部走 tokens.css（= 生产主题变量），不写死。 */
+html[data-v6="1"] .v6-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.022), rgba(255,255,255,0) 42%), var(--ink-700);
+  border: 1px solid var(--line-1); border-radius: var(--r-2);
+  box-shadow: var(--sh-1);
+}
+html[data-v6="1"] .v6-card + .v6-card { margin-top: 16px; }
+html[data-v6="1"] .v6-card-h {
+  display: flex; align-items: center; gap: 12px; padding: 13px 18px;
+  border-bottom: 1px solid var(--line-1); min-height: 46px;
+}
+html[data-v6="1"] .v6-card-h .ct {
+  font-family: var(--f-serif); font-size: 16px; font-weight: 600; color: var(--brass); letter-spacing: .02em;
+}
+html[data-v6="1"] .v6-card-h .cs { font-size: var(--fs-2); color: var(--tx-3); font-weight: 400; }
+html[data-v6="1"] .v6-card-h .ca { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+html[data-v6="1"] .v6-card-b { padding: 16px 18px; }
+html[data-v6="1"] .v6-card-b.flush { padding: 0; }
+
+/* 按钮（与 lab6 同一套；旧 .pvbtn/.action 不动） */
+html[data-v6="1"] .v6-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 30px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-1);
+  background: rgba(255,255,255,.022); color: var(--tx-2); font-size: var(--fs-2);
+  white-space: nowrap; transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+html[data-v6="1"] .v6-btn:hover { color: var(--tx-1); border-color: var(--line-3); background: rgba(255,255,255,.045); }
+html[data-v6="1"] .v6-btn:active { transform: translateY(1px); }
+html[data-v6="1"] .v6-btn.primary { background: var(--brass); border-color: var(--brass); color: #1b1409; font-weight: 600; }
+html[data-v6="1"] .v6-btn.primary:hover { background: var(--brass-hi); border-color: var(--brass-hi); color: #1b1409; }
+html[data-v6="1"] .v6-btn.ghost { background: transparent; border-color: transparent; color: var(--tx-3); }
+html[data-v6="1"] .v6-btn.ghost:hover { background: rgba(255,255,255,.04); color: var(--tx-1); border-color: transparent; }
+html[data-v6="1"] .v6-btn.danger { color: var(--ember); border-color: var(--ember-line); background: transparent; }
+html[data-v6="1"] .v6-btn.danger:hover { background: var(--ember-bg); border-color: var(--ember); }
+html[data-v6="1"] .v6-btn.sm { height: 25px; padding: 0 9px; font-size: var(--fs-1); }
+html[data-v6="1"] .v6-btn.block { width: 100%; }
+html[data-v6="1"] .v6-btn[disabled] { opacity: .38; pointer-events: none; }
+
+/* 标签 / 空态 */
+html[data-v6="1"] .v6-tag {
+  display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px;
+  border: 1px solid var(--line-2); border-radius: 2px; color: var(--tx-3);
+  font: var(--fs-0)/1 var(--f-mono); letter-spacing: .06em; white-space: nowrap;
+}
+html[data-v6="1"] .v6-tag.brass { color: var(--brass); border-color: var(--brass-deep); background: var(--brass-bg); }
+html[data-v6="1"] .v6-tag.ok { color: var(--sage); border-color: var(--sage-line); background: var(--sage-bg); }
+html[data-v6="1"] .v6-tag.warn { color: var(--warn); border-color: rgba(216,163,90,.34); background: var(--warn-bg); }
+html[data-v6="1"] .v6-tag.danger { color: var(--ember); border-color: var(--ember-line); background: var(--ember-bg); }
+html[data-v6="1"] .v6-empty {
+  padding: 40px 20px; text-align: center; color: var(--tx-3); font-size: var(--fs-3);
+  border: 1px dashed var(--line-2); border-radius: var(--r-2); background: rgba(0,0,0,.12);
+}
+html[data-v6="1"] .v6-empty .em-ic { font-size: 26px; opacity: .7; margin-bottom: 8px; }
+html[data-v6="1"] .v6-empty .em-t { color: var(--tx-2); font-size: var(--fs-4); margin-bottom: 6px; }
+html[data-v6="1"] .v6-empty .em-s { color: var(--tx-4); font-size: var(--fs-1); line-height: 1.7; }
+
+/* ================= 浮层 v6 皮（W2-12，2026-11-15） =================
+   结构/行为不变：45 个调用点仍走 openOverlay / confirmDlg；这里只换皮与层级。 */
+html[data-v6="1"] .overlay {
+  background: rgba(4, 8, 8, .68);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+html[data-v6="1"] .popup,
+html[data-v6="1"] .dlgcard,
+html[data-v6="1"] .jsoncard {
+  background: linear-gradient(180deg, var(--bg-panel), var(--bg-root) 55%, var(--bg-sunken));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .52), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+html[data-v6="1"] .popuphead {
+  padding: 16px 24px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent);
+}
+html[data-v6="1"] .popuphead .pt { font-family: var(--font-title); font-size: 19px; letter-spacing: .02em; }
+html[data-v6="1"] .popupbody { padding: 22px 26px 26px; }
+html[data-v6="1"] .popupfoot {
+  padding: 14px 26px;
+  border-top: 1px solid var(--border-soft);
+  background: rgba(0, 0, 0, .12);
+}
+html[data-v6="1"] .dlgcard { padding: 26px 30px 22px; }
+html[data-v6="1"] .dlgcard .dt { font-family: var(--font-title); font-size: 20px; }
+html[data-v6="1"] .dlgcard .dd { color: var(--text-body); line-height: 1.75; }
+html[data-v6="1"] .dbtns { gap: 10px; }
+html[data-v6="1"] .overlay .popuphead .close:hover { background: var(--danger); border-color: var(--danger); }
+html[data-v6="1"] .overlay button:focus-visible,
+html[data-v6="1"] .overlay input:focus-visible,
+html[data-v6="1"] .overlay select:focus-visible,
+html[data-v6="1"] .overlay textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

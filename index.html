@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="default" data-v6="1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenDice2D · 全流程原型</title>
+<!-- 2026-11-15 v6 结构令牌（只新增变量，颜色 alias 到主题变量）——必须最先加载 -->
+<link rel="stylesheet" href="css/tokens.css?v=20261206gr513">
+<link rel="stylesheet" href="css/style.css?v=20261206gr513">
+<!-- 2026-11-15 W2-16：页面级旧规则从 style.css 拆出（只搬不改；在 themes/v6 之前加载） -->
+<link rel="stylesheet" href="css/page-save.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-settings.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-multiplayer.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-game.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-battle.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-editor.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-book.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-region.css?v=20261206gr513">
+<link rel="stylesheet" href="css/page-database.css?v=20261206gr513">
+<!-- 2026-10-25 外观主题：只换皮不换布局（css/themes.css 按根元素 data-theme 覆盖 token） -->
+<link rel="stylesheet" href="css/themes.css?v=20261206gr513">
+<!-- 2026-11-15 v6 外壳与逐页版式（挂在 html[data-v6="1"] 下，删掉该属性即整体回退） -->
+<link rel="stylesheet" href="css/v6-shell.css?v=20261206gr513">
+<link rel="stylesheet" href="css/v6-components.css?v=20261206gr513">
+<link rel="stylesheet" href="css/dice3d.css?v=20261206gr513">
+<link rel="stylesheet" href="css/v6-pages.css?v=20261206gr513">
+<!-- 首帧引导：必须早于 body 渲染，否则会先闪一下默认配色。
+     ⚠ key 与 js/theme.js 的 KEY 是同一个（'od.ui.theme'），改一处要同步另一处。 -->
+<script>(function(){try{var t=localStorage.getItem('od.ui.theme')||'default';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','default');}})();</script>
+</head>
+<body>
+
+<!-- ================= 全局 Header（高 56px 规范）================= -->
+<header id="appHeader">
+  <!-- 2026-10-17 真测前：分左右两组——标题/版本跟 logo 走，服务状态与游戏按钮靠右，避免被撑得满屏分散 -->
+  <div class="hdr-left">
+    <h1>✦ OpenDice2D</h1>
+    <span id="headerTitle">主菜单</span>
+    <span id="verTag" title="代码版本（由 app.js 从脚本 URL 自动同步——与实际加载的代码一致；此处为无 JS 时的兜底值）">v=20260915gr9</span>
+  </div>
+  <div class="hdr-right">
+    <button class="pvbtn" id="btnWorld" title="查看已解锁的世界知识（词条）" style="display:none">📖 世界知识</button>
+    <button class="pvbtn" id="btnHistory" title="世界历程：这个世界发生过的变化（态度/生死/行程/线索/得失）——DM 也看得到" style="display:none">🕰 历程</button>
+    <button class="pvbtn" id="btnQuests" title="任务列表：主/支线进度 · 点击即直接触发遭遇" style="display:none">📜 任务</button>
+    <button class="pvbtn" id="btnRegions" title="区域地图：节点图 / 解锁条件 / 前进" style="display:none">🗺 区域</button>
+    <button class="pvbtn" id="btnShortRest" title="短休：自动掷生命骰恢复（每日 2 次）" style="display:none">⏳ 短休</button>
+    <button class="pvbtn" id="btnCamp" title="营地：长休完全恢复（消耗 40 补给值，24 小时一次）" style="display:none">⛺ 营地</button>
+    <button type="button" class="v6-dice-entry" id="btnDiceTray" title="骰台：自由掷 / 冒险检定动画（战斗中不弹）">🎲 骰台</button>
+    <button type="button" class="svc-chip" id="svcChip" title="本机服务状态 / 启动 / 关闭">
+      <span id="svcDot" class="svc-dot">●</span><span id="svcChipText">服务：连接中…</span>
+    </button>
+  </div>
+</header>
+
+<div id="svcBanner" class="svc-banner" style="display:none">
+  <span class="svc-txt" id="svcBannerText"></span>
+  <!-- 2026-10-30 用户「剧本丢失」：双击 index.html 直开时没有本机服务 ⇒ 书/章节读的是空的内存库。
+       横幅原来只有「重试 / 打开控制台」，用户不知道该点哪儿。这里给**一键启动**（走 opendice://start，
+       连上后自动刷新本页）。 -->
+  <button class="pvbtn primary" id="svcStart" title="用 opendice://start 拉起本机服务；连上后自动刷新本页">▶ 启动服务</button>
+  <button class="pvbtn" id="svcRetry">重试</button>
+  <button class="pvbtn" id="svcConsole">打开控制台</button>
+</div>
+
+<!-- 2026-10-17 真测前：本机服务面板（状态 / 启动 / 关闭 / 重连 / 控制台） -->
+<div id="svcPanel" class="svc-panel" style="display:none">
+  <div class="svc-card">
+    <div class="svc-cardhead">
+      <b>本机服务</b><span id="svcPanelState" class="svc-state"></span>
+      <button type="button" class="svc-x" id="svcPanelX" title="关闭" aria-label="关闭服务面板">✕</button>
+    </div>
+    <div id="svcPanelBody" class="svc-panelbody"></div>
+    <div class="svc-actions">
+      <button class="action" id="svcPanelStart">▶ 启动服务</button>
+      <button class="action" id="svcPanelRetry">↻ 重新连接</button>
+      <button class="action danger" id="svcPanelQuit">■ 关闭服务</button>
+      <button class="action" id="svcPanelConsole">🖥 打开控制台</button>
+      <button class="action" id="svcPanelReload">⟳ 刷新页面</button>
+    </div>
+    <div id="svcPanelHint" class="svc-hint"></div>
+  </div>
+</div>
+<!-- 页内触发自定义协议（VBS 已注册 HKCU\Software\Classes\opendice）；隐藏但保留在可点击上下文里 -->
+<a id="svcProtocol" href="opendice://start" aria-hidden="true"
+   style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden">start</a>
+
+<main id="app">
+
+  <!-- ========== 面板 0：主菜单（按钮）========== -->
+  <section class="panel" id="panel-main">
+    <!-- 2026-11-15 v6 题名页（按 lab6 模板直接改生产）：
+         品牌左上 / 6 项菜单左下 / 版本左下 / 右侧淡 d20；
+         「手册与数据库」移到右上角（用户拍板 D11）；DOM id（mainBtns/menuVer）保持不变。 -->
+    <div class="v6-cover">
+      <div class="v6-cover-brand">
+        <div class="v6-cover-word"><span class="star">✦</span>OpenDice2D</div>
+        <div class="v6-cover-sub">2D TRPG · 规则还原 DND 5e · LLM 驱动</div>
+      </div>
+      <!-- 2026-11-15 用户：【手册与数据库】拆成【玩家手册】和【图鉴】两个页面（角落两个入口） -->
+      <div class="v6-cover-corner-group">
+        <button type="button" class="v6-cover-corner" id="btnMainPhb" title="玩家手册（只读全文）">
+          <span class="ic" id="mainPhbIc"></span><span>玩家手册</span>
+        </button>
+        <button type="button" class="v6-cover-corner" id="btnMainCodex" title="图鉴（官方只读数据）">
+          <span class="ic" id="mainCodexIc"></span><span>图鉴</span>
+        </button>
+      </div>
+      <nav class="v6-cover-nav" aria-label="主菜单"><div class="v6-cover-list" id="mainBtns"></div></nav>
+      <div class="v6-cover-ver" id="menuVer"></div>
+      <div class="v6-cover-art" aria-hidden="true">
+        <svg viewBox="0 0 320 320" fill="none" stroke="currentColor" stroke-width="1.05" aria-hidden="true">
+          <path d="M160 18 292 92v148l-132 74L28 240V92z"/>
+          <path d="M160 66 238 112v96l-78 46-78-46v-96z" opacity=".65"/>
+          <path d="M160 18v48M292 92l-54 20M292 240l-54-20M160 314v-60M28 240l54-20M28 92l54 20" opacity=".4"/>
+          <circle cx="160" cy="166" r="2.2" fill="currentColor" stroke="none" opacity=".7"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2026-09-28 用户：「单人游玩模式界面全面落后……就不要单人游戏模式了」
+       ⇒ **模式选择（#panel-mode）+ 建团（#panel-start）两个面板整块删除**，入口统一走主菜单的
+       【🎲 开始跑团】（多人房间：房主自己一个人也能开 = 开 start-servers.bat 自己建房）。
+       `js/panel-start.js` 已归档到项目外 `_archive-OpenDiceJS-20260928/`（需要时可整块恢复）。 -->
+
+  <!-- ========== 面板 3：冒险书（2026-09-25 改版：一本书 = 世界 + 这趟冒险；保存与开玩分开） ========== -->
+  <section class="panel" id="panel-scriptworld">
+    <!-- 2026-09-26 用户：「这些放在左侧去」+「把冒险设定放在源剧本文本上面」+「默认冒险描述保持不变」
+         ⇒ 两栏：**左 = 选书那一整块**（书卡片列表 + 新建/复制/删除 + 管理词条 + 简介/统计），
+                 **右 = 内容**（冒险设定 → 源剧本文本 → 默认冒险描述，顺序按用户指定）。 -->
+    <div class="sw-wrap">
+      <aside class="sw-side card">
+        <div class="cardtitle">冒险书
+          <span class="hint" id="swBookSrc"></span>
+          <span class="hint" id="swDirty" style="margin-left:8px"></span></div>
+        <!-- 书列表做成**可点的卡片**（用户：「打开冒险书，不要只用[下拉]打开」）。
+             ⚠ 选择状态仍存在隐藏的 #swBookSel 里（单一真源，面板与测试都读它）。 -->
+        <div class="sw-books" id="swBookList"></div>
+        <!-- 2026-10-30：没连上本机服务时，自建书住在 data/books/ 里、这里只列得出内置书 ——
+             不写清楚，用户就会以为"书和剧本都被删了"。 -->
+        <div class="src-warn gone" id="swWarn">
+          <span id="swWarnText"></span>
+          <button class="pvbtn primary" id="swWarnStart" title="用 opendice://start 拉起本机服务；连上后自动刷新本页">▶ 启动服务</button>
+        </div>
+        <select id="swBookSel" class="gone"></select>
+        <!-- 原「书列表页」的列表渲染目标：保留 id 与渲染逻辑（管理与测试口径不变），
+             视觉上被上面的卡片列表取代（`.gone`）⇒ 点卡片时会同步 `bookAdmin.select()`。 -->
+        <aside class="bk-list gone" id="bkList"></aside>
+        <span class="gone" id="bkCount"></span>
+        <!-- 2026-09-26 用户：「【管理词条】按钮太不显眼了，实际上它很重要，把它改个位置，放的显眼一些」
+             ⇒ 书列表正下方、独占一行、金色主按钮（全宽 + 两行字号 + 当前书的词条/人物统计）。 -->
+        <button class="sw-manage" id="btnSwManageBook">
+          <span class="sw-manage-ic">📚</span>
+          <span class="sw-manage-tx">管理词条<small id="swManageSub">NPC / 地点 / 线索 / 道具</small></span>
+          <span class="sw-manage-go">▸</span>
+        </button>
+        <div class="sw-sidebtns">
+          <button class="pvbtn" id="btnSwBookNew">＋ 新建</button>
+          <button class="pvbtn" id="btnSwBookCopy">⧉ 复制</button>
+          <!-- 2026-09-26 用户：「冒险书不能重命名」⇒ 就地改名（自建写回 worlds/，内置/派生写回它本来那一层；
+               只改名、**不动 id** ⇒ 存档/建团偏好/源文本仍指向同一本） -->
+          <button class="pvbtn" id="btnSwRename" title="给当前这本书改名（id 不变：存档、建团偏好、源剧本文本仍指向同一本）">✎ 改名</button>
+          <button class="pvbtn" id="btnSwBookDel">🗑 删除</button>
+          <!-- 2026-09-26 用户：「世界书给个多选删除就行，让我建太多好删」 -->
+          <button class="pvbtn" id="btnSwMulti" title="进入多选：勾几本一次删掉">☑ 多选</button>
+          <button class="pvbtn danger gone" id="btnSwDelPicked">🗑 删除选中 0</button>
+          <button class="pvbtn" id="btnBkNewScript" title="剧本 = 带章节表的书；先建空剧本，再用「📚 词条与配比」里的「🤖 LLM 生成剧本草稿」铺区域与 NPC">＋ 新建剧本</button>
+          <button class="pvbtn" id="btnBkImport">⤒ 导入 JSON</button>
+          <input type="file" id="bkImportFile" accept="application/json,.json" class="gone">
+        </div>
+        <div class="pvtext" id="swBookDesc"></div>
+      </aside>
+      <div class="sw-main">
+        <!-- 粘性导航栏（用户要的「导航栏式」）：三段内容都在同一页，点一下即切，不用跳面板/弹浮层 -->
+        <nav class="sw-nav" id="swNav">
+          <button class="sw-navbtn on" data-sec="Adv">📜 冒险设定</button>
+          <button class="sw-navbtn" data-sec="Src">🧾 源剧本文本</button>
+          <button class="sw-navbtn" data-sec="Book">📚 词条与配比</button>
+          <!-- 2026-11-15 W7：原文「全面隐藏 MOD」⇒ 第 4 段 MOD 集合已删除（数据层保留兼容）。 -->
+        </nav>
+        <section class="sw-sec" id="swSecAdv" data-sec="Adv">
+        <div class="card">
+          <div class="cardtitle">冒险设定 <span class="hint">这本书的「开头」· 建团时注入 DM · 强烈建议先填或生成</span></div>
+          <!-- 2026-09-26 用户第 1 项：「只有开场白给了 LLM 生成草稿……整个冒险设定可能都需要」
+               前提（用户拍板）：源剧本文本非空 **且 至少一章 ≥ 200 字** 才允许生成（按钮点了会逐个说明差在哪）。 -->
+          <div class="selrow" style="margin-bottom:8px">
+            <button class="pvbtn" id="btnSwGenAdv"
+              title="按「🧾 源剧本文本」里的原文，一次生成整份冒险设定（世界观/开场/开场白/目标/结束条件）。前提：源文本非空且至少一章 ≥ 200 字">🤖 根据源剧本生成冒险设定（5 项）</button>
+            <span class="selnote">覆盖式回填这 5 项（生成后可不满意再改，或点「↩ 撤销改动」还原）；只读源文本，不写库。</span>
+          </div>
+          <div class="selrow"><label>世界观</label><textarea id="swAdvWorldview" rows="2" placeholder="例：深水城——剑湾最繁华的城邦…"></textarea></div>
+          <div class="selrow"><label>开场</label><textarea id="swAdvOpening" rows="2" placeholder="开局在哪、玩家为什么会凑在一起"></textarea></div>
+          <div class="selrow"><label>开场白</label><textarea id="swAdvOpeningLine" rows="3" placeholder="可直接念给玩家的一段话（开团时 DM 照它定调；可留空）"></textarea></div>
+          <div class="selrow" style="margin-top:-2px">
+            <button class="pvbtn" id="btnSwGenBrief" title="以这本书的开头（世界观/开场/目标/文风 + 区域与人物名）为上下文，生成一段开场白">🤖 根据剧本开头生成</button>
+            <!-- 2026-09-26 用户：「点击后给个叉叉，用于中断 LLM 请求」——上面那个「生成冒险设定」共用这一个 ✕ -->
+            <button class="pvbtn danger gone" id="btnSwGenCancel" title="中断这次生成（请求会被取消）">✕ 中断</button>
+            <span class="selnote">生成后点右下角「💾 保存本页改动」才会写进书；建团时仍可临时改写。</span>
+          </div>
+          <div class="selrow"><label>目标</label><textarea id="swAdvGoal" rows="2" placeholder="这趟冒险的主线目标"></textarea></div>
+          <div class="selrow"><label>结束条件</label><textarea id="swAdvEnd" rows="1" placeholder="什么情况算收束"></textarea></div>
+          <!-- 2026-09-26 用户第 1 项：「删除冒险设定中的『文风』」——DM 文风改由 `prompts/跑团文风提示词.txt`
+               单点管（改完跑 `node js/tools/gen-prompts.js`，DM 会话按【DM 叙事文风】注入，见 game.js 的 promptsBlockHtml）。 -->
+        </div>
+        </section>
+        <section class="sw-sec gone" id="swSecSrc" data-sec="Src">
+        <!-- 源剧本文本（章节列表 + 纯文本；「🤖 LLM 生成草稿」的唯一来源） -->
+        <div class="card">
+          <div class="cardtitle">源剧本文本
+            <span class="hint">「🤖 LLM 生成草稿」的唯一来源：左边章节、右边纯文本（把你自己的剧本原文粘进来）</span></div>
+          <div class="src-wrap">
+            <aside class="src-side">
+              <!-- 2026-10-30：**没连上本机服务 ≠ 剧本丢了**。以前这里只显示「还没有章节」，
+                   用户看到的就是"我的剧本被删了"。现在先摆出真相与一键启动。 -->
+              <div class="src-warn gone" id="srcWarn">
+                <span id="srcWarnText"></span>
+                <button class="pvbtn primary" id="srcWarnStart" title="用 opendice://start 拉起本机服务；连上后自动刷新本页">▶ 启动服务</button>
+              </div>
+              <div class="src-list" id="srcList"></div>
+              <div class="src-acts">
+                <button class="pvbtn" id="srcNew">＋ 新建章节</button>
+                <button class="pvbtn" id="srcImp" title="选 .md / .txt 文件：**每个文件 = 新建一章 + 内容**（可一次多选）">⤒ 导入文件</button>
+                <!-- 2026-11-15 W5-15：整本文件夹导入（浏览器原生 webkitdirectory；只收 .md/.txt） -->
+                <button class="pvbtn" id="srcImpDir" title="选一个文件夹：里面的 .md/.txt 每个文件 = 新建一章（按文件名排序）">⤒ 导入文件夹</button>
+                <!-- 2026-11-15 W5-17：整本书 .odpack（manifest 校验 → worlds/ → 书库） -->
+                <button class="pvbtn" id="srcPack" title="导入 .odpack：会校验 manifest/哈希，写 worlds/ 并导入书（需本机服务）">⤒ 导入 .odpack</button>
+                <button class="pvbtn" id="srcDup">⧉ 复制</button>
+                <button class="pvbtn" id="srcDel">🗑 删除</button>
+              </div>
+              <!-- 2026-10-30：accept 补齐 markdown 的常见扩展名 + text/*（有些机器把 .md 注册成别的
+                   类型，只写 .md 会"看不见文件"）；multiple 一直在（批量导入靠它 + 拖拽）。 -->
+              <input type="file" id="srcImpFile" class="gone" multiple
+                     accept=".md,.markdown,.mdown,.mkd,.txt,.text,text/plain,text/markdown,text/x-markdown,text/*">
+              <input type="file" id="srcImpDirFile" class="gone" webkitdirectory directory multiple
+                     accept=".md,.markdown,.mdown,.mkd,.txt,.text,text/plain,text/markdown,text/x-markdown,text/*">
+              <input type="file" id="srcPackFile" class="gone" accept=".odpack,application/gzip,application/octet-stream">
+              <div class="selnote">勾选 ☑ 的章才会喂给「生成草稿」（全不勾 = 全部）</div>
+            </aside>
+            <div class="src-main">
+              <!-- 2026-09-28 用户：「正常无法编辑，只读。按了按钮才能编辑，【编辑】会变为【完成编辑】」
+                   ——按钮就在文本框右上（标题行右端）；完成编辑 = 保存这一章。 -->
+              <div class="selrow"><label>标题</label><input id="srcTitle" type="text" placeholder="第 1 章：…">
+                <button class="pvbtn" id="srcEdit" title="这一章当前是只读的——点它才能编辑（防止手滑改掉/删掉原文）">✎ 编辑</button>
+                <span class="selnote" id="srcChars">0 字</span></div>
+              <textarea id="srcText" class="src-text" placeholder="把这一章的剧本原文粘贴到这里…"></textarea>
+              <div class="selrow">
+                <button class="pvbtn primary" id="srcSave">💾 保存本章</button>
+                <span class="selnote" id="srcUsage"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        </section>
+        <section class="sw-sec gone" id="swSecBook" data-sec="Book">
+          <!-- 原「书列表页」的富详情（操作条 + 词条预览 + 配比）——**整块搬进来、id 不变**，
+               所以它的渲染逻辑与既有回归断言一行不用改。 -->
+          <div class="bk-detail" id="bkDetail"></div>
+          <!-- 词条编辑器**内联**宿主（`OD.bookEditor.mount()` 渲染到这里；不再弹浮层、不再多点一次） -->
+          <div class="card" id="swEditorHost"></div>
+        </section>
+        <!-- 2026-11-15 W7：原文「全面隐藏 MOD」⇒ MOD 集合第 4 段与 #swModPacks 已删除。 -->
+      </div>
+    </div>
+    <footer class="pfoot">
+      <button class="nav" id="btnSwBack">◂ 返回</button>
+      <button class="nav" id="btnSwRevert">↩ 撤销改动</button>
+      <span class="navmid"></span>
+      <button class="nav primary" id="btnSwSave">💾 保存本页改动</button>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 3.1（2026-09-26 已并入「冒险书」页） ==========
+       用户：「点进一个冒险书直接就展示就行了」+「管理词条还要再点编辑词条不合理，弄成导航栏式」
+       ⇒ 原「书列表页」的富详情（`#bkDetail`：操作条 + 词条预览 + 配比）搬进 `panel-scriptworld` 的
+         「📚 词条与配比」段；书列表（`#bkList`）同样保留 id（隐藏，由卡片列表驱动选择）。
+       本 section **已删除**：留着就是"一个东西两个入口"（用户当初合并剧本/世界书时正是嫌这个）。
+       ⚠ 它的页脚按钮已搬到冒险书页左栏：`btnBkNewScript` / `btnBkImport` / `bkImportFile`；
+         `btnBkBack`（返回冒险书）与 `btnBkNew`（新建书，与左栏「＋ 新建」重复）**不再需要**——
+         `bindFooter()` 对这两个 id 有 `if (...)` 保护，缺元素不会抛。 ========== -->
+
+  <!-- ========== 面板 3.5：角色管理（2026-09-23 用户第 1 项：能删除/改名/复制/编辑已有角色） ========== -->
+  <section class="panel" id="panel-roster">
+    <div class="page-scroll">
+      <div class="card">
+        <div class="cardtitle">角色管理 <span class="hint" id="rosterCount"></span></div>
+        <div class="pvtext" style="color:var(--text-sub)">管理角色库（<code>characters/</code>）里的自建角色：编辑走原向导（<b>保留专长与高环法术</b>）、改名会同步图片路径、删除需二次确认。内置与预设只读。</div>
+        <div id="rosterList" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <footer class="pfoot">
+      <button class="nav" id="btnRosterBack">◂ 返回</button>
+      <span class="navmid"></span>
+      <button class="nav primary" id="btnRosterNew">＋ 新建角色</button>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 4：多人（03 文档，三态） ========== -->
+  <section class="panel" id="panel-multiplayer">
+    <div class="page-scroll" id="mpBody"></div>
+    <footer class="pfoot">
+      <button class="nav" id="btnMpBack">◂ 返回</button>
+      <span class="navmid" id="mpNavMid"></span>
+      <button class="nav primary gone" id="btnMpAction"></button>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 5：存档（05 文档）—— 2026-10-27 已删 ==========
+       用户：「主菜单有一个本机的继续游戏……直接把单机按钮和附带面板删了」。
+       ⇒ 整页删除（槽位/⏱ 自动存档/📥 联机存档现在只在【💾 存档管理】里看与读）；
+         没开服时进【🎲 开始/继续跑团】会自动落到本机房间（单机），那条路里也有「📂 读取存档继续」。
+       ⚠ 读档逻辑仍由 `js/panel-save.js` 提供（`OD.panelSave.loadSave`），别再建第二个入口。 -->
+
+  <!-- ========== 面板 5b：存档管理（2026-09-28 用户：专门的管理界面 + 主菜单入口） ==========
+       四块：本地存储 / 存档槽位（10）/ ⚠ 旧版遗留槽（20 槽时代）/ 冒险档案库（含引用关系）。
+       渲染全在 js/panel-savemgr.js（数据真源仍是 store.js 的 storageReport 等）。 -->
+  <section class="panel" id="panel-savemgr">
+    <div class="page-scroll" id="smBody"></div>
+    <footer class="pfoot">
+      <button class="nav" id="btnSmBack">◂ 返回</button>
+      <span class="navmid">存档 · 冒险档案 · 清理</span>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 10a：玩家手册（2026-11-15 用户：从「手册与数据库」拆出来） ==========
+       → 只读全文阅读面（目录 + 正文）；数据仍是 OD.PHB，渲染仍是 js/panel-database.js 的 PHB 段。
+       拆分理由：手册是"读的书"，图鉴是"查的库"，两种使用节奏不该挤在同一页的两段导航里。 -->
+  <section class="panel" id="panel-phb">
+    <div class="db-wrap">
+      <section class="sw-sec" id="dbSecPhb" data-sec="Phb"></section>
+    </div>
+    <footer class="pfoot">
+      <button class="nav" id="btnPhbBack">◂ 返回</button>
+      <span class="navmid" id="phbStat"></span>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 10b：图鉴（原「官方数据 + MOD」两区，2026-11-15 独立成页） ==========
+       官方内容不能修改 ⇒ 只读区只有「🔒 官方数据」（官方怪/物/法/动作/能力在同一个入口下用左栏切换）；
+       MOD 独立成一条【MOD】导航栏，点开分别是 ✨法术 / 👹怪物 / 🎁物品 / ⚔动作 / ⚡能力。
+       骨架只放「导航 + 2 个宿主 + 页脚」——内容全由 js/panel-database.js 渲染。 -->
+  <section class="panel" id="panel-database">
+    <div class="db-wrap">
+      <div class="db-navs">
+        <nav class="sw-nav" id="dbNav">
+          <button class="sw-navbtn on" data-sec="Official">🔒 官方数据</button>
+        </nav>
+        <!-- 2026-11-15 W7：原文「全面隐藏 MOD」⇒ MOD 导航栏与宿主已删除；图鉴只剩官方只读。 -->
+      </div>
+      <section class="sw-sec gone" id="dbSecOfficial" data-sec="Official"></section>
+    </div>
+    <footer class="pfoot">
+      <button class="nav" id="btnDbBack">◂ 返回</button>
+      <span class="navmid" id="dbStat"></span>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 6：设置（06 文档） ========== -->
+  <section class="panel" id="panel-settings">
+    <div class="set-layout">
+      <aside class="set-nav" id="setNav"></aside>
+      <div class="page-scroll set-scroll" id="setScroll"></div>
+    </div>
+    <footer class="pfoot">
+      <button class="nav" id="btnSetDefault">恢复默认</button>
+      <span class="navmid" id="setNavMid"></span>
+      <button class="nav primary" id="btnSetSave">保存并返回</button>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 7：角色编辑器（向导） ========== -->
+  <section class="panel" id="panel-editor">
+    <header class="subhead">
+      <span class="cardtitle" style="margin:0">角色建立</span>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div id="edSteps"></div>
+        <button id="btnEdClose" title="关闭（返回建团）" aria-label="关闭角色建立">✕</button>
+      </div>
+    </header>
+    <div class="ed-main">
+      <aside id="edLeft"></aside>
+      <div id="edRight"></div>
+    </div>
+    <footer class="pfoot">
+      <button class="nav" id="btnEdPrev">◂ 上一步</button>
+      <span class="navmid" id="edNavMid"></span>
+      <button class="nav primary" id="btnEdNext">下一步 ▸</button>
+    </footer>
+  </section>
+
+  <!-- ========== 面板 8：游戏（LLM 聊天 / OpenDice 战斗入口） ========== -->
+  <section class="panel" id="panel-game">
+    <div class="game-top">
+      <div class="gt-info">
+        <span class="gt-script" id="gameScript"></span>
+        <span class="gt-world" id="gameWorld"></span>
+      </div>
+      <div class="gt-btns">
+        <button class="pvbtn" id="btnGamePause">‖ 菜单</button>
+      </div>
+    </div>
+    <div class="game-body">
+      <!-- 左栏：背包/法术（可收起）-->
+      <aside class="side-col left" id="sideLeft">
+        <div class="side-head">
+          <div class="side-tabs" id="sideTabsL"></div>
+          <button class="side-fold" id="btnFoldL" title="收起/展开" aria-label="收起或展开左栏">◀</button>
+        </div>
+        <div class="side-content" id="sideContentL"></div>
+      </aside>
+      <div class="chat-col">
+        <div id="artChatBg" class="art-chat-bg" aria-hidden="true"></div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="stage-bar" id="stageBar" style="display:none">
+          <span id="stageInfo">阶段 1</span>
+          <span id="stagePending" class="stage-pending"></span>
+          <button class="nav primary" id="btnStageResolve" title="收齐本轮行动 → 合并为一次请求 → DM 统一响应">完成本轮行动 ▸</button>
+        </div>
+        <div class="chat-input">
+          <textarea id="chatText" rows="2" placeholder="对 DM 说话…（行动全部阻塞，发送消息后统一回复）"></textarea>
+          <button class="nav primary" id="btnChatSend">发送</button>
+        </div>
+      </div>
+      <!-- 右栏：队伍/世界知识（可收起）-->
+      <aside class="side-col right" id="sideRight">
+        <div class="side-head">
+          <button class="side-fold" id="btnFoldR" title="收起/展开" aria-label="收起或展开右栏">▶</button>
+          <div class="side-tabs" id="sideTabsR"></div>
+        </div>
+        <div class="side-content" id="sideContentR"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 冒险档案生成浮层（2026-08-29：LLM 加载档案期间禁止所有玩家操作——全屏遮罩 + 超时检测） -->
+  <div id="genOverlay" style="display:none">
+    <div class="gen-box">
+      <div class="gen-spin"></div>
+      <div class="gen-title">⏳ 冒险档案加载中…</div>
+      <div class="gen-sub">NPC / 预设遭遇 / 区域正在生成（LLM）——加载完成前无法操作</div>
+      <div class="gen-detail" id="genDetail">正在读取世界书与剧本…</div>
+    </div>
+  </div>
+
+  <!-- 控制台（2026-08-29：作弊/测试指令独立于聊天——~ 键开/关，仅房主/单人；指令即时生效不进阻塞） -->
+  <div class="console-bar" id="consoleBar" style="display:none">
+    <div class="console-out" id="consoleOut"></div>
+    <div id="consoleHint" class="cheat-hint" style="display:none"></div>
+    <div class="console-input-row">
+      <span class="console-tag">~ 控制台</span>
+      <input id="consoleInput" type="text" placeholder="输入指令（cheat 1 开启后其余指令生效；指令即时执行，不进阻塞）" autocomplete="off" spellcheck="false" />
+      <button class="nav primary" id="consoleGo" style="padding:6px 14px">执行</button>
+      <button class="pvbtn" id="consoleClose" title="关闭控制台" aria-label="关闭控制台">✕</button>
+    </div>
+    <div class="console-help">~ / ESC 关闭 · Enter 执行 · 指令提示随输入显示 · 聊天框只发 DM 消息（不再解析指令）</div>
+  </div>
+
+  <!-- ========== 面板 9：战斗（BG3 式五区：先攻/场景/技能条/状态卡/结束回合）========== -->
+  <section class="panel" id="panel-battle">
+    <div class="battle-top">
+      <div class="bt-info">
+        <span class="gt-script" id="battleTitle"></span>
+        <span class="gt-world" id="battleTurn"></span>
+        <!-- 2026-10-02 用户第 9 项：移动力剩余做成**独立徽章**（原来挤在这行 12px 灰字里，用户："不够明显"） -->
+        <span class="mv-chip" id="battleMoves"></span>
+      </div>
+      <div class="bt-order" id="battleOrder"></div>
+      <!-- 2026-10-20 用户：菜单移去战斗界面右上角 -->
+      <button class="pvbtn battle-menu-btn" id="btnBattleMenu" title="战斗菜单：设置（含 LLM 接管战斗等开关）/ 保存（选槽位）">‖ 菜单</button>
+    </div>
+    <div class="battle-body">
+      <aside class="battle-inspect-col" id="battleInspect">
+        <div class="inspect-inner">
+          <div class="cardtitle" style="font-size:14px">调查
+            <button class="insp-close" id="btnInspectClose" title="关闭调查" aria-label="关闭调查">✕</button>
+          </div>
+          <div id="inspectContent"></div>
+        </div>
+      </aside>
+      <div class="battle-field-wrap">
+        <!-- 2026-10-04 用户：战斗背景图（设置里上传，可调透明度）——**最底下的图**，
+             放 field 外层：renderField 会重写 #battleField 的 innerHTML，放里面会被清掉。
+             挂视口（不是世界层）⇒ 缩放/拖拽时背景不动（相当于 Unity 换父 Panel 的 Sprite）。 -->
+        <img id="battleBg" class="battle-bg" alt="" style="display:none">
+        <div class="battle-field" id="battleField"></div>
+        <!-- 2026-09-18 用户②：战场镜头控件。放在 field 外层（renderField 会重写 #battleField 的 innerHTML）。
+             2026-10-04 用户：「删掉适配按钮，然后定位自检也删掉，改为 pos 指令」
+             ⇒ 只留【🎯 居中】（镜头已自动居中，适配无必要；自检走 ~ 控制台 `pos`）。 -->
+        <div class="cam-bar">
+          <button class="pvbtn cam-btn" id="btnBattleRecenter" title="🎯 镜头居中：把镜头挪回战场中央（倍率不变）。进战斗时也会自动居中；定位自检请在 ~ 控制台敲 pos">🎯 居中</button>
+          <!-- 2026-10-09 用户第 39/40 条：「有时我和朋友会商量战术对策，到底要打哪个，他会问我怪在哪，
+               我要给他标记一下」——用户自己说 39（pin 标记）可以不做，**40（显示名称）成本低且通用，先做**：
+               顺手把头像上的名字显示做成一个勾选框（默认关，免得糊住战场）。 -->
+          <label class="pvbtn cam-btn" id="labShowNames" title="在头像下方显示单位名称（商量战术时便于指认目标）" style="cursor:pointer;user-select:none">
+            <input type="checkbox" id="chkShowNames" style="margin-right:4px;vertical-align:middle">显示名称
+          </label>
+        </div>
+      </div>
+      <aside class="battle-log-col">
+        <div class="cardtitle" style="font-size:14px">战斗日志</div>
+        <div class="chat-log" id="battleLog"></div>
+      </aside>
+    </div>
+    <div class="battle-skills" id="battleSkills"></div>
+    <div class="battle-footer">
+      <!-- 2026-10-21 用户真机（底栏三块，用户原话照抄）：
+           「最左侧：🧙 阿斯带轮 / HP 8/8 / AC 15 · 主手 徒手
+             最右边但靠左：🤖 召唤物：手动　🤖 AI 队友：手动　🎒 背包　⚖ 非致命　🏃 逃离战斗
+             最右边靠右，单独一个大的按钮：结束回合 ▸
+             （因为现在这种情况，结束回合按钮会更细长，不方便点选）」
+           ⇒ 状态卡留最左；中间一排工具按钮；「结束回合」**独占右端、单独放大**（不再塞进细长网格）。
+           同日另两条：①「非致命放在被动里面，似乎不够明显，很容易注意不到，重新拿出来」
+           ⇒ 非致命从技能条「被动」搬回底栏；「💥 斥力魔爆」仍留在「被动」（按角色可见）。
+           ② 逃离战斗从右上角「‖ 菜单」搬到这里。 -->
+      <div class="battle-status" id="battleStatus"></div>
+      <span class="end-hint" id="battleEndHint"></span>
+      <div class="battle-tools" id="battleTools">
+        <button class="pvbtn auto-summon-btn" id="btnAutoSummon" title="开启后召唤物自动行动（AI 与敌人一致）">🤖 召唤物：手动</button>
+        <button class="pvbtn auto-summon-btn" id="btnAiAuto" title="AI 队友（AI 槽/掉线补位角色）战斗是否自动行动；关闭后由房主手动控制">🤖 AI 队友：自动</button>
+        <button class="pvbtn" id="btnBattleBag" title="打开背包：卷轴释放 / 药水使用 / 投掷物投掷（右键 = 投掷）">🎒 背包</button>
+        <button class="pvbtn auto-summon-btn" id="btnNonLethal" title="非致命（团队开关）：开启后全队都打不死「人」，只会打晕（HP 保留 1、濒死，可处决 / 长休恢复）——怪物不受影响">⚖ 非致命：关</button>
+        <button class="pvbtn" id="btnBattleFlee" title="逃离战斗：全队组检定（DC = 8 + 场上最强敌 CR），成功脱离但没有战利品/经验；失败本回合动作、附赠与移动全部作废（同一回合只能试一次）">🏃 逃离战斗</button>
+      </div>
+      <button class="pvbtn battle-end-btn" id="btnBattleEndTurn" title="结束本回合（动作/附赠没用完也可以结束）">结束回合 ▸</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= 全局弹层（角色库/怪物池/预览/确认/暂停）================= -->
+<div id="overlayRoot"><div class="ovl-host" id="ovlHostL1"></div><div class="ovl-host" id="ovlHostL2"></div><div class="ovl-host" id="ovlHostL3"></div></div>
+<div id="toastRoot" role="status" aria-live="polite"></div>
+
+<script src="js/data.js?v=20261206gr513"></script>
+    <script src="content-packs/srd-2014/engine/core.js?v=20261206gr513"></script>
+<!-- 2026-11-14 开源转向 W1：素材渲染层（只做解析/回退；本地索引 assets/art-index.js 由它运行时补载） -->
+<script src="js/art.js?v=20261206gr513"></script>
+<!-- 2026-10-10 能力层计划片 2：动作库 / 能力库（生成物，勿手改；重跑 node js/tools/gen-actions.js）。
+     位置 = data.js 之后（OD.resolveAbilities 住在 data.js）、monsters.js 之前（片 3 起怪物动作按 ref 引用它们）。 -->
+<script src="js/actions.js?v=20261206gr513"></script>
+<script src="js/abilities.js?v=20261206gr513"></script>
+<script src="js/monsters.js?v=20261206gr513"></script>
+<!-- 2026-11-21：5eTools 2014 全量怪物包（索引+正文，生成物） + 普适单位白名单 -->
+
+
+<!-- 2026-10-18 深水城 2014 补充包（生成物，勿手改；重跑 node js/tools/gen-bestiary-2014.js --write）。
+     必须在 monsters.js 之后（registerBestiary）、正文分块之前（register 先建索引，chunk 再 Object.assign）。 -->
+
+
+
+
+<!-- 2026-10-10 片 6（大池子）：怪物**正文分块**（按来源切；生成物勿手改，重跑 node js/tools/gen-monsters.js）。
+     默认策略 = **急切**：这三行就是当年那一整份 monsters.js，同步、顺序不变（不改任何时序）。
+     切"按需"只做两件事：① 删掉这三行 ② 打开开关 od.bestiary.lazy —— 之后由 OD.bestiaryReady() 把关
+     （OD.battle.start 是同步入口、200+ 处调用不能改异步，所以默认必须急切；详见 memory 记录）。 -->
+
+
+
+
+
+<!-- 2026-11-20 W7-08：BG3 社区法术（生成物；只读公开描述的自写摘要） -->
+
+<!-- 2026-10-18：两阶段配怪共用的检索层 + 5e XP 预算（纯函数；书稿/建团/DM 都走它） -->
+<script src="js/content-search.js?v=20261206gr513"></script>
+<script src="js/encounter-budget.js?v=20261206gr513"></script>
+<!-- 2026-09-30【手册与数据库】：玩家手册全文（生成物，重跑 node js/tools/gen-phb.js）+ 上游 CSV 说明书字段补充表
+     （生成物，重跑 node js/tools/gen-db-extra.js）。两者都不参与机制，只服务面板展示与 MOD 预填。 -->
+
+
+<!-- 2026-09-24 深水城四章导入（生成物，勿手改；重跑 node js/tools/gen-waterdeep.js）
+     必须排在 data.js 之后（注册用 OD.registerChapterScript），且在建团 UI 之前 -->
+
+<!-- 2026-11-15 W5-12：T0 自写演示 3 篇（1/3/5 级；生成物，源 content-packs/demo-adventures.json） -->
+<script src="js/books/demos.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W5-16：SRD 名字索引（只带名字，不复制全量数据；图鉴打 SRD 徽章） -->
+<script src="js/srd-index.js?v=20261206gr513"></script>
+    <script src="content-packs/srd-2014/engine/monsters/index.js?v=20261206gr513"></script>
+<script src="js/kv-store.js?v=20261206gr513"></script>
+<script src="js/store.js?v=20261206gr513"></script>
+<!-- 2026-10-25 外观主题（依赖 store 读设置；本身只写根元素的 data-theme） -->
+<script src="js/theme.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W1-13：主菜单/冒险背景槽（偏好里的 data URL → CSS 变量） -->
+<script src="js/page-bg.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W11-01/02：NPC DNA 数据模型（纯数据；尚未接提示词/UI） -->
+<script src="js/dossier.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W1-12：程序化法术特效播放器（零外部素材；先接设置预览） -->
+<script src="js/fx.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-01：ComfyUI 客户端（探活/提交/轮询/中断；不自动发网络请求） -->
+<script src="js/comfy.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-03：AI 绘图设置的唯一读取口（只读 settings.art，不自动请求） -->
+<script src="js/art-settings.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-05：提示词构造器（场景/NPC/画风/分级；不请求、不生成） -->
+<script src="js/art-prompt.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-06：聊天插图卡 + 灯箱（只渲染已有图；生成层未接） -->
+<script src="js/art-card.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-07：自动触发/限流（60s 一张、去重、在途不叠；不请求） -->
+<script src="js/art-trigger.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-09：AI 画廊（读 /api/art；按局过滤/删除/封面；空态） -->
+<script src="js/art-gallery.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-02：工作流内嵌（由 workflows/*.json 生成，file:// 也能用） -->
+<script src="js/workflows.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W10-06：生成管线（提示词→工作流→ComfyUI→字节→可选 /api/art） -->
+<script src="js/art-gen.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W5-16：SRD 5.1 只读数据源浏览器（走 /api/srd；不合并进游戏数据） -->
+<script src="js/srd-panel.js?v=20261206gr513"></script>
+<!-- 2026-10-17 转型 M2：唯一允许碰 IndexedDB 的地方——把老库一次性搬进 worlds/、bgm/ 后删除 -->
+<script src="js/legacy-idb.js?v=20261206gr513"></script>
+<!-- 2026-09-30【手册与数据库】：MOD 数据层（字段模型 / 投影 / 冲突闸门 / 合并摘除）。
+     必须排在三库（monsters/items-official/spells/scrolls）与 store.js **之后**：它要在加载期把 MOD 合并进那些库。 -->
+<script src="js/mod-data.js?v=20261206gr513"></script>
+<!-- 2026-09-12 提示词（生成产物——源在 prompts/*.txt，改完跑 node js/tools/gen-prompts.js）-->
+<script src="js/prompts.js?v=20261206gr513"></script>
+<script src="js/llm.js?v=20261206gr513"></script>
+<script src="js/net.js?v=20261206gr513"></script>
+<script src="js/ui.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W5-09：程序化书封（零网络/零版权；有 cover.kind=img 时优先真图） -->
+<script src="js/covers.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W5-17：浏览器 .odpack 导入（gzip/tar/manifest 校验 + worlds/ + 书库） -->
+<script src="js/content-pack.js?v=20261206gr513"></script>
+<script src="js/pack-runtime.js?v=20261206gr513"></script>
+<script src="js/audio.js?v=20261206gr513"></script>
+<script src="js/transfer.js?v=20261206gr513"></script>
+<!-- 2026-10-17 转型 M3：联机存档/档案分块传输（512KB/块 + sha + 续传；game.js 调用） -->
+<script src="js/save-xfer.js?v=20261206gr513"></script>
+<!-- 2026-11-21 AI 绘图 v2：上下文/展示/自动触发/联机分发/Comfy 状态 -->
+<script src="js/art-context.js?v=20261206gr513"></script>
+<script src="js/art-surface.js?v=20261206gr513"></script>
+<script src="js/art-auto.js?v=20261206gr513"></script>
+<script src="js/art-net.js?v=20261206gr513"></script>
+<script src="js/art-status.js?v=20261206gr513"></script>
+<!-- 2026-10-14 用户第 4 条：BGM 调度 + 曲库 + 联机分发（依赖 store/audio/net/ui，被 app.js 的路由调用） -->
+<script src="js/music.js?v=20261206gr513"></script>
+<script src="js/editor.js?v=20261206gr513"></script>
+<script src="js/editor-book.js?v=20261206gr513"></script>
+<script src="js/icons.js?v=20261206gr513"></script>
+<!-- 2026-11-15 W6-04：逐法术 FX 映射（图鉴预览；未命中回落 tags） -->
+<script src="js/spell-fx.js?v=20261206gr513"></script>
+<!-- 2026-11-15 骰台（dice/ 实验成果并入生产；只演结果、不二次掷骰；战斗内不弹）
+     顺序 = 依赖顺序：math3d → solids → rng → notation → roller → rules5e → sound → physics → renderer → table → compat → adapter -->
+<script src="js/dice3d/math3d.js?v=20261206gr513"></script>
+<script src="js/dice3d/solids.js?v=20261206gr513"></script>
+<script src="js/dice3d/rng.js?v=20261206gr513"></script>
+<script src="js/dice3d/notation.js?v=20261206gr513"></script>
+<script src="js/dice3d/roller.js?v=20261206gr513"></script>
+<script src="js/dice3d/rules5e.js?v=20261206gr513"></script>
+<script src="js/dice3d/sound.js?v=20261206gr513"></script>
+<script src="js/dice3d/physics.js?v=20261206gr513"></script>
+<script src="js/dice3d/renderer.js?v=20261206gr513"></script>
+<script src="js/dice3d/table.js?v=20261206gr513"></script>
+<script src="js/dice3d/compat.js?v=20261206gr513"></script>
+<script src="js/dice3d/adapter.js?v=20261206gr513"></script>
+<script src="js/panel-main.js?v=20261206gr513"></script>
+<script src="js/panel-book-admin.js?v=20261206gr513"></script>
+<script src="js/panel-scriptworld.js?v=20261206gr513"></script>
+<script src="js/panel-source.js?v=20261206gr513"></script>
+<script src="js/panel-save.js?v=20261206gr513"></script>
+<script src="js/panel-savemgr.js?v=20261206gr513"></script>
+<script src="js/panel-database.js?v=20261206gr513"></script>
+<script src="js/panel-roster.js?v=20261206gr513"></script>
+<script src="js/panel-settings.js?v=20261206gr513"></script>
+<script src="js/pack-ui.js?v=20261206gr513"></script>
+<script src="js/panel-multiplayer.js?v=20261206gr513"></script>
+<script src="js/game.js?v=20261206gr513"></script>
+<script src="js/world3d.js?v=20261206gr513"></script>
+<script src="js/region-map.js?v=20261206gr513"></script>
+<script src="js/terrain.js?v=20261206gr513"></script>
+<script src="js/ai.js?v=20261206gr513"></script>
+<script src="js/combat-core.js?v=20261206gr513"></script>
+<script src="js/battle.js?v=20261206gr513"></script>
+<script src="js/app.js?v=20261206gr513"></script>
+</body>
+</html>

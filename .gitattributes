@@ -1,0 +1,8 @@
+# ==== OpenDiceJS · git 属性 · 2026-10-01（首次纳入版本控制）====
+# 本机全局 git 配置里 core.autocrlf=true（Git for Windows 安装时写进 system 配置），
+# 默认行为是「入库 CRLF→LF、检出 LF→CRLF」——对本项目是**有害**的：
+#   ① 项目里既有 LF 文件（index.html 实测 0 个 CR）也有 CRLF 文件（Windows 工具产出）；
+#   ② 生成物（js/spells.js 等 8 个）靠「重跑生成器 + 比对」验收，行尾被改写会制造假差异；
+#   ③ index.html.corrupt-backup 是字节级历史证物，不能被动。
+# 所以：一律 -text = 不做任何行尾规范化，工作区什么字节，仓库里就是什么字节。
+* -text

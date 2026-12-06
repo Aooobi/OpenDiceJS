@@ -1,0 +1,37 @@
+{
+  "pack": "srd-2014",
+  "rules": "SRD 5.1",
+  "license": "CC-BY-4.0",
+  "attribution": "SRD 5.1 © Wizards of the Coast LLC, licensed under CC-BY-4.0. Chinese fields via 5e.kiwee.top (5eTools mirror); filtered to srd:true entries. This pack is a transformed subset for OpenDiceJS.",
+  "source": {
+    "monsters": "https://5e.kiwee.top/data/bestiary/bestiary-mm.json",
+    "spells": "https://5e.kiwee.top/data/spells/spells-phb.json",
+    "items": "https://5e.kiwee.top/data/items.json"
+  },
+  "fetchedAt": "2026-11-17T05:51:58.546Z",
+  "counts": {
+    "monsters": 322,
+    "spells": 302,
+    "items": 479
+  },
+  "files": [
+    {
+      "file": "monsters.json",
+      "count": 322,
+      "bytes": 1305177,
+      "sha256": "ab05f61c5b99c0b4ba96e93fdf9213167e18b41ce0f57cbe53c9c34b03f3aaf7"
+    },
+    {
+      "file": "spells.json",
+      "count": 302,
+      "bytes": 596263,
+      "sha256": "c86395bea091505fd369500fdb94dc003bb6924f0db3fd2b88a82796360f0529"
+    },
+    {
+      "file": "items.json",
+      "count": 479,
+      "bytes": 500030,
+      "sha256": "cbdc2cf79ea90178fb25aed4a4e5e28cc9525e07a9c7eb1bc32588339edd11d9"
+    }
+  ]
+}

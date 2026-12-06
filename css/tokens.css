@@ -1,0 +1,90 @@
+/* ==== tokens.css · v6 结构令牌（与生产主题变量建别名） · 2026-11-15 ==== */
+/* 开源转向 W2-02。原则：
+   ① **布局令牌只在这里定义**（间距/高度/圆角/字号），颜色/字体全部 alias 到生产主题变量
+      （--bg-* / --text-* / --gold / --border…）⇒ 9 套旧主题照旧生效，切主题只换皮不换布局。
+   ② 只新增变量，不覆盖生产已有变量；旧页面继续用旧变量，v6 页面用新令牌。
+   ③ 新类名一律 v6- 前缀（见 v6-shell.css / v6-pages.css）。 */
+html[data-v6="1"] {
+  /* —— 台面（深→浅，映射到生产的 8 级底色） —— */
+  --ink-900: var(--bg-sunken);
+  --ink-850: var(--bg-root);
+  --ink-800: var(--bg-left);
+  --ink-700: var(--bg-panel);
+  --ink-600: var(--bg-item);
+  --ink-500: var(--bg-raised);
+  --ink-400: var(--bg-hover);
+  --ink-300: var(--border);
+
+  /* —— 线 —— */
+  --line-1: var(--border-soft);
+  --line-2: var(--border);
+  --line-3: var(--border-dim);
+
+  /* —— 文字 —— */
+  --tx-1: var(--text-main);
+  --tx-2: var(--text-body);
+  --tx-3: var(--text-sub);
+  --tx-4: var(--text-dim);
+  --tx-off: var(--text-off);
+
+  /* —— 黄铜（唯一强调色；跟主题走） —— */
+  --brass: var(--gold);
+  --brass-hi: var(--gold-bright);
+  --brass-dim: var(--gold-deep);
+  --brass-deep: var(--gold-border);
+  --brass-bg: var(--gold-bg);
+  --brass-glow: var(--gold-glow);
+
+  /* —— 语义 —— */
+  --sage: var(--ok);
+  --sage-bg: var(--ok-bg);
+  --sage-line: var(--ok-border);
+  --ember: var(--danger);
+  --ember-bg: var(--danger-bg);
+  --ember-line: var(--danger-border);
+  --warn: var(--warn);
+  --info: var(--info);
+
+  /* —— 纸面（阅读面；W6 图鉴用；颜色不跟主题，保持"书"的观感） —— */
+  --paper: #eee5cf; --paper-2: #e6dcc2; --paper-3: #dbcfb2;
+  --paper-ink: #2b2519; --paper-sub: #6c6350; --paper-line: #c9b995;
+  --paper-shadow: 0 20px 44px rgba(0,0,0,.42), inset 0 0 70px rgba(120,94,44,.10);
+
+  /* —— 圆角（映射生产 4/6/8/12） —— */
+  --r-1: var(--r-xs);
+  --r-2: var(--r-sm);
+  --r-3: var(--r-md);
+
+  /* —— 阴影 —— */
+  --sh-1: var(--sh-sm);
+  --sh-2: var(--sh-md);
+  --sh-3: var(--sh-lg);
+
+  /* —— 字体 —— */
+  --f-ui: var(--font-ui);
+  --f-serif: Georgia, "Times New Roman", "Songti SC", "Source Han Serif SC", serif;
+  --f-mono: "Bahnschrift", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* —— 字号（v6 九级） —— */
+  --fs-0: 10.5px; --fs-1: 11.5px; --fs-2: 12.5px; --fs-3: 13.5px; --fs-4: 15px;
+  --fs-5: 17px; --fs-6: 20px; --fs-7: 26px; --fs-8: 34px;
+
+  /* —— 间距 —— */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 44px;
+
+  /* —— 外壳尺寸 —— */
+  --h-top: 52px;
+  --h-foot: 58px;
+  --w-page: 1240px;
+}
+
+/* v6 通用文字/工具类（只用新前缀，避免与旧样式抢） */
+html[data-v6="1"] .v6-mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+html[data-v6="1"] .v6-serif { font-family: var(--f-serif); }
+html[data-v6="1"] .v6-dim { color: var(--tx-3); }
+html[data-v6="1"] .v6-muted { color: var(--tx-2); }
+html[data-v6="1"] .v6-brass { color: var(--brass); }
+html[data-v6="1"] .v6-sage { color: var(--sage); }
+html[data-v6="1"] .v6-ember { color: var(--ember); }
+html[data-v6="1"] .v6-grow { flex: 1 1 auto; min-width: 0; }
+html[data-v6="1"] .v6-hide { display: none !important; }

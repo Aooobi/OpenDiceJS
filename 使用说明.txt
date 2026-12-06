@@ -1,0 +1,33 @@
+OpenDiceJS 懒人包 · 使用说明
+
+README / 详细说明在哪：
+- 压缩包根目录：README.md
+- 联机：docs/MULTIPLAYER.md
+- 懒人包/房主/客机：docs/LAZY-PACK.md
+- 下载页：GitHub Releases 的 OpenDiceJS-<版本>-win64.zip（发布时更新这里）
+
+1. 解压
+   把整个 zip 解压到可写目录（例如 游戏目录/OpenDiceJS）。
+   不要只把 OpenDiceJS.exe 拖出来；它需要同目录的 runtime/、app/、server/、content-packs/。
+
+2. 启动
+   双击 OpenDiceJS.exe。
+   第一次 Windows 防火墙弹窗：允许“专用网络”。
+   浏览器/游戏窗口打开后：主菜单 → 开始跑团。
+
+3. 单机
+   选择 SRD 角色 + 演示书即可玩；更多内容请安装内容包（见 README）。
+
+4. 联机（局域网 / Radmin LAN）
+   房主：游戏里创建房间 → 把界面显示的 IP:端口 发给队友。
+   客机：同一个 exe → 填房主 IP:端口 → 加入。
+   跨城市/无公网 IP：双方装 Radmin LAN，加入同一网络，用 Radmin 虚拟 IP。
+   不需要端口映射；不要把端口暴露到公网。
+   双方版本和内容包尽量一致。
+
+5. 存档
+   默认在 data/；升级/换包时保留 data/。
+
+6. 遇到问题
+   先看 README.md 的“联机/懒人包”章节和 docs/MULTIPLAYER.md 的故障排查表。
+   连不上：确认房主服务在跑、IP/端口对、防火墙放行、双方在同一个 Radmin LAN 网络。

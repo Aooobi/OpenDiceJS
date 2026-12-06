@@ -1,0 +1,796 @@
+{
+  "_note": "手写规范动作模板（种子库）。片 3 起 gen-monsters.js 解析图鉴时按 (中文名, kind) 复用这里的模板、未命中的自动新建 ⇒ 这里只放**高频且值得规范化**的动作，不列全 122 个名字。",
+  "version": "2026-10-10",
+  "actions": [
+    {
+      "id": "act-unarmed-strike",
+      "name": "徒手打击",
+      "en": "Unarmed Strike",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 2,
+        "dice": "1d4",
+        "bonus": 0,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB",
+      "note": "官方：命中 = 力量调整值，伤害 1 + 力量调整值（钝击）。怪物实例按它自己的实参覆盖。"
+    },
+    {
+      "id": "act-bite",
+      "name": "啃咬",
+      "en": "Bite",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d6",
+        "bonus": 1,
+        "dmgType": "穿刺",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-claw",
+      "name": "爪击",
+      "en": "Claw",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d6",
+        "bonus": 1,
+        "dmgType": "挥砍",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-talon",
+      "name": "禽爪",
+      "en": "Talon",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d6",
+        "bonus": 1,
+        "dmgType": "挥砍",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-slam",
+      "name": "猛击",
+      "en": "Slam",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d8",
+        "bonus": 2,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM",
+      "note": "气/土元素猛击是 10 尺触及 ⇒ 实参 reach 逐怪不同。"
+    },
+    {
+      "id": "act-tail",
+      "name": "尾击",
+      "en": "Tail",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d8",
+        "bonus": 2,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-hoof",
+      "name": "蹄击",
+      "en": "Hoof",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d6",
+        "bonus": 2,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-beak",
+      "name": "喙啄",
+      "en": "Beak",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d6",
+        "bonus": 1,
+        "dmgType": "穿刺",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-gore",
+      "name": "顶撞",
+      "en": "Gore",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d6",
+        "bonus": 2,
+        "dmgType": "穿刺",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-fist",
+      "name": "拳击",
+      "en": "Fist",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d4",
+        "bonus": 2,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-tentacle",
+      "name": "触须",
+      "en": "Tentacle",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d6",
+        "bonus": 2,
+        "dmgType": "钝击",
+        "reach": 10
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-constrict",
+      "name": "绞缠",
+      "en": "Constrict",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d6",
+        "bonus": 2,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM",
+      "note": "官方绞缠命中后**擒抱**（grappled）。擒抱通道引擎已有（效果 tag grappled），本轮按普通近战结算 + 描述写明。"
+    },
+    {
+      "id": "act-melee-attack",
+      "name": "近战攻击",
+      "en": "Melee Attack",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d6",
+        "bonus": 1,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "MM",
+      "note": "图鉴里没写出武器名的通用近战（实测 22 次）—— 保留独立模板，别和具体武器合并。"
+    },
+    {
+      "id": "act-ranged-attack",
+      "name": "远程攻击",
+      "en": "Ranged Attack",
+      "kinds": [
+        "ranged"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "range"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d6",
+        "bonus": 1,
+        "dmgType": "穿刺",
+        "range": 60
+      },
+      "mech": {
+        "kind": "ranged"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-rock",
+      "name": "掷石",
+      "en": "Rock",
+      "kinds": [
+        "ranged"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "range"
+      ],
+      "def": {
+        "hit": 5,
+        "dice": "2d6",
+        "bonus": 3,
+        "dmgType": "钝击",
+        "range": 60
+      },
+      "mech": {
+        "kind": "ranged"
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-longbow",
+      "name": "长弓",
+      "en": "Longbow",
+      "kinds": [
+        "ranged"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "range"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d8",
+        "bonus": 1,
+        "dmgType": "穿刺",
+        "range": 150
+      },
+      "mech": {
+        "kind": "ranged"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-scimitar",
+      "name": "弯刀",
+      "en": "Scimitar",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 3,
+        "dice": "1d6",
+        "bonus": 1,
+        "dmgType": "挥砍",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-longsword",
+      "name": "长剑",
+      "en": "Longsword",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d8",
+        "bonus": 2,
+        "dmgType": "挥砍",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-shortsword",
+      "name": "短剑",
+      "en": "Shortsword",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d6",
+        "bonus": 2,
+        "dmgType": "穿刺",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-greatsword",
+      "name": "巨剑",
+      "en": "Greatsword",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 5,
+        "dice": "2d6",
+        "bonus": 3,
+        "dmgType": "挥砍",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-greataxe",
+      "name": "巨斧",
+      "en": "Greataxe",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 5,
+        "dice": "1d12",
+        "bonus": 3,
+        "dmgType": "挥砍",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-mace",
+      "name": "钉头锤",
+      "en": "Mace",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d6",
+        "bonus": 2,
+        "dmgType": "钝击",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-spear",
+      "name": "长矛",
+      "en": "Spear",
+      "kinds": [
+        "melee"
+      ],
+      "params": [
+        "hit",
+        "dice",
+        "bonus",
+        "dmgType",
+        "reach"
+      ],
+      "def": {
+        "hit": 4,
+        "dice": "1d6",
+        "bonus": 2,
+        "dmgType": "穿刺",
+        "reach": 5
+      },
+      "mech": {
+        "kind": "melee"
+      },
+      "source": "PHB"
+    },
+    {
+      "id": "act-poison-sting",
+      "name": "毒刺",
+      "en": "Poison Sting",
+      "kinds": [
+        "save"
+      ],
+      "params": [
+        "save",
+        "dc",
+        "dice",
+        "dmgType",
+        "half"
+      ],
+      "def": {
+        "save": "con",
+        "dc": 11,
+        "dice": "1d4",
+        "dmgType": "毒素",
+        "half": true
+      },
+      "mech": {
+        "kind": "save",
+        "area": false
+      },
+      "source": "MM",
+      "note": "官方毒刺是**命中后**豁免（不是范围豁免）——引擎的 save 型动作一律走目标豁免，命中检定的那一段本轮不细分。"
+    },
+    {
+      "id": "act-breath-cold",
+      "name": "寒冰吐息",
+      "en": "Cold Breath",
+      "kinds": [
+        "save"
+      ],
+      "params": [
+        "save",
+        "dc",
+        "dice",
+        "dmgType",
+        "half",
+        "cone"
+      ],
+      "def": {
+        "save": "con",
+        "dc": 12,
+        "dice": "5d8",
+        "dmgType": "寒冷",
+        "half": true,
+        "cone": {
+          "length": 3,
+          "width": 3
+        }
+      },
+      "mech": {
+        "kind": "save",
+        "area": true
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-breath-fire",
+      "name": "火焰吐息",
+      "en": "Fire Breath",
+      "kinds": [
+        "save"
+      ],
+      "params": [
+        "save",
+        "dc",
+        "dice",
+        "dmgType",
+        "half",
+        "cone"
+      ],
+      "def": {
+        "save": "dex",
+        "dc": 13,
+        "dice": "7d8",
+        "dmgType": "火焰",
+        "half": true,
+        "cone": {
+          "length": 3,
+          "width": 3
+        }
+      },
+      "mech": {
+        "kind": "save",
+        "area": true
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-breath-lightning",
+      "name": "闪电吐息",
+      "en": "Lightning Breath",
+      "kinds": [
+        "save"
+      ],
+      "params": [
+        "save",
+        "dc",
+        "dice",
+        "dmgType",
+        "half",
+        "cone"
+      ],
+      "def": {
+        "save": "dex",
+        "dc": 12,
+        "dice": "4d10",
+        "dmgType": "闪电",
+        "half": true,
+        "cone": {
+          "length": 3,
+          "width": 3
+        }
+      },
+      "mech": {
+        "kind": "save",
+        "area": true
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-breath-acid",
+      "name": "强酸吐息",
+      "en": "Acid Breath",
+      "kinds": [
+        "save"
+      ],
+      "params": [
+        "save",
+        "dc",
+        "dice",
+        "dmgType",
+        "half",
+        "cone"
+      ],
+      "def": {
+        "save": "dex",
+        "dc": 12,
+        "dice": "5d8",
+        "dmgType": "强酸",
+        "half": true,
+        "cone": {
+          "length": 3,
+          "width": 3
+        }
+      },
+      "mech": {
+        "kind": "save",
+        "area": true
+      },
+      "source": "MM"
+    },
+    {
+      "id": "act-breath-poison",
+      "name": "剧毒吐息",
+      "en": "Poison Breath",
+      "kinds": [
+        "save"
+      ],
+      "params": [
+        "save",
+        "dc",
+        "dice",
+        "dmgType",
+        "half",
+        "cone"
+      ],
+      "def": {
+        "save": "con",
+        "dc": 13,
+        "dice": "6d8",
+        "dmgType": "毒素",
+        "half": true,
+        "cone": {
+          "length": 3,
+          "width": 3
+        }
+      },
+      "mech": {
+        "kind": "save",
+        "area": true
+      },
+      "source": "MM"
+    }
+  ]
+}

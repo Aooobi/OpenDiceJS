@@ -1,0 +1,55 @@
+/* ==== 存档槽 · 从 css/style.css 按页拆出（W2-16，2026-11-15） ====
+   只搬不改；加载顺序 = style.css → 本文件 → themes.css/v6-*.css。
+   ⚠ 删除本文件会让对应页面退回基础样式（不报错，但版式会塌）；回滚见 git tag w2-16-before-css。
+   ============================================================ */
+/* ================= 存档槽 ================= */
+.save-slot {
+  display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 10px;
+  background: var(--bg-item); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all .15s;
+}
+.save-slot:hover:not(.empty) { border-color: var(--gold); background: var(--bg-hover); }
+.save-slot.empty { opacity: .5; cursor: default; }
+.save-slot .slot-no { font-size: 18px; font-weight: 700; color: var(--gold); width: 36px; flex-shrink: 0; }
+/* 2026-10-03 用户第 6 项：「自动存档槽位和正常槽位分开，明显一点」——
+   ⏱ 自动 / 📥 联机两块放在 .fixed-saves 卡片里：左侧金色色条 + 淡底 + 槽卡虚线描边，
+   与下面 10 个编号槽一眼可分。 */
+.fixed-saves { border-left: 4px solid var(--gold-border); background: color-mix(in srgb, var(--gold) 4%, var(--bg-panel)); }
+.fixed-saves .save-slot { border-style: dashed; }
+.fixed-saves .save-slot .slot-no { width: 30px; }
+.fixed-saves .save-slot + .save-slot { margin-top: 6px; }
+/* 2026-10-05 用户 C-2：专用存档（⏱ 自动 / 📥 联机）与编号槽位之间的**分割线**
+   （加载页原来两块卡片贴在一起，看着像同一块；存档管理页有 .fixed-saves 色条还好，加载页不明显） */
+.save-sep { display: flex; align-items: center; gap: 10px; margin: 16px 2px 10px;
+  color: var(--text-dim); font-size: 12px; letter-spacing: .5px; }
+.save-sep::before, .save-sep::after { content: ""; flex: 1; border-top: 1px solid rgba(255,255,255,.16); }
+.save-sep::before { max-width: 18px; }
+.save-slot .s-main { flex: 1; min-width: 0; }
+.save-slot .s-n { font-size: 15px; font-weight: 600; }
+.save-slot .s-s { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+.save-slot .s-arrow { color: var(--text-dim); }
+.save-slot:hover .s-arrow { color: var(--gold); }
+/* 2026-08-31：删除按钮移入槽卡（原底部删除在"点击即读档"后永远点不到） */
+.save-slot .s-del {
+  flex-shrink: 0; width: 28px; height: 28px; line-height: 26px; padding: 0; font-size: 13px;
+  background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-dim);
+  cursor: pointer; transition: all .15s; opacity: 0;
+}
+.save-slot:hover .s-del { opacity: 1; }
+.save-slot .s-del:hover { border-color: var(--danger); color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+/* 2026-09-28：存档**详情块**（读档确认弹层 / 存档管理页共用，见 panel-save.js 的 detailHtml）。
+   用户：「详细查看队伍等存档信息，让玩家确定要不要加载」——玩家 → 角色一行一个，扫一眼看清谁在队里。 */
+.svd { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 8px 0 10px; background: rgba(255, 255, 255, .03); }
+.svd-line { font-size: 12.5px; color: var(--text-sub); line-height: 1.85; }
+.svd-sub { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+.svd-row { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.85; }
+.svd-k { flex: 0 0 92px; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svd-v { flex: 1; color: var(--text-body); min-width: 0; }
+
+
+/* W2-10：存档管理 4 KPI（2026-11-15） */
+.sm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.sm-kpi { background: var(--bg-item); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; min-width: 0; }
+.sm-kpi b { display: block; font-size: 22px; line-height: 1.2; color: var(--gold); font-family: var(--font-title); }
+.sm-kpi span { display: block; font-size: 11px; color: var(--text-sub); margin-top: 4px; letter-spacing: .06em; }
+.sm-kpi.danger b { color: var(--danger); }
+@media (max-width: 900px) { .sm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260" role="img" aria-label="OpenDiceJS">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b100e"/>
+      <stop offset="0.55" stop-color="#151c18"/>
+      <stop offset="1" stop-color="#0d1411"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0cf94"/>
+      <stop offset="1" stop-color="#b98636"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="900" height="260" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="898" height="258" rx="17" fill="none" stroke="#2b342e"/>
+  <g opacity="0.5" stroke="#2b342e">
+    <path d="M0 210 L900 120" /><path d="M0 240 L900 170" /><path d="M0 40 L900 0" />
+  </g>
+  <g transform="translate(690 130)" filter="url(#glow)">
+    <polygon points="0,-76 72,-38 72,38 0,76 -72,38 -72,-38" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <polygon points="0,-52 50,-26 50,26 0,52 -50,26 -50,-26" fill="none" stroke="#7c6235" stroke-width="1.4"/>
+    <path d="M0,-76 L0,-52 M72,-38 L50,-26 M72,38 L50,26 M0,76 L0,52 M-72,38 L-50,26 M-72,-38 L-50,-26" stroke="#7c6235" stroke-width="1.2"/>
+    <circle cx="0" cy="0" r="3" fill="#f0cf94"/>
+  </g>
+  <text x="64" y="104" fill="#f0cf94" font-family="Georgia, 'Noto Serif SC', serif" font-size="46" font-weight="700" letter-spacing="2">OpenDiceJS</text>
+  <text x="66" y="143" fill="#c9d3cb" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="16">零依赖 · 零构建的 D&amp;D 5e（2014）跑团工具</text>
+  <text x="66" y="170" fill="#93a096" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="14">LLM 地下城主 · 完整战斗 · 冒险书与内容包 · 2D/3D 区域图 · AI 插图</text>
+  <g transform="translate(66 204)">
+    <rect width="92" height="26" rx="13" fill="#1b241f" stroke="#3d4a41"/>
+    <text x="46" y="18" text-anchor="middle" fill="#c9a15a" font-family="'Segoe UI', sans-serif" font-size="12">MIT Code</text>
+    <rect x="104" width="126" height="26" rx="13" fill="#1b241f" stroke="#3d4a41"/>
+    <text x="167" y="18" text-anchor="middle" fill="#c9a15a" font-family="'Segoe UI', sans-serif" font-size="12">SRD 5.1 · CC-BY</text>
+    <rect x="242" width="132" height="26" rx="13" fill="#1b241f" stroke="#3d4a41"/>
+    <text x="308" y="18" text-anchor="middle" fill="#c9a15a" font-family="'Segoe UI', sans-serif" font-size="12">Pre-release</text>
+  </g>
+</svg>

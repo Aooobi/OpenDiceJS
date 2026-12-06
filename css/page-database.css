@@ -1,0 +1,218 @@
+/* ==== 手册与数据库 · 从 css/style.css 按页拆出（W2-16，2026-11-15） ====
+   只搬不改；加载顺序 = style.css → 本文件 → themes.css/v6-*.css。
+   ⚠ 删除本文件会让对应页面退回基础样式（不报错，但版式会塌）；回滚见 git tag w2-16-before-css。
+   ============================================================ */
+/* ============================================================
+   手册与数据库（2026-09-30 用户第 1 项）—— .db-* / .phb-*
+   ============================================================ */
+.db-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: var(--pad-page); gap: 12px; }
+.db-wrap .sw-nav { position: sticky; top: 0; z-index: 3; background: var(--bg-root); padding: 6px 0; }
+.db-wrap .sw-sec { flex: 1; overflow: auto; }
+.db-phb { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 12px; align-items: start; }
+.db-phb .src-side { max-height: calc(100vh - 210px); overflow: auto; }
+.phb-tree { max-height: calc(100vh - 300px); }
+.phb-grp { margin: 2px 0 6px 0; }
+.phb-gname { font-size: 13px; color: var(--gold); cursor: pointer; padding: 2px 4px; border-radius: 6px; user-select: none; }
+.phb-gname:hover { background: var(--bg-hover); }
+.phb-doc { font-size: 12.5px; color: var(--text-sub); padding: 2px 6px 2px 14px; border-radius: 6px; cursor: pointer; }
+.phb-doc:hover { color: var(--gold-bright); background: var(--bg-hover); }
+.phb-doc.on { color: var(--gold-bright); background: var(--gold-bg); }
+.phb-body { max-height: calc(100vh - 210px); overflow: auto; padding-right: 6px; }
+.phb-h1 { font-size: 22px; color: var(--gold-bright); margin: 4px 0 10px 0; }
+.phb-h2 { font-size: 18px; color: var(--gold); margin: 16px 0 8px 0; }
+.phb-h3 { font-size: 15px; color: var(--text-main); margin: 12px 0 6px 0; border-left: 3px solid var(--gold-border); padding-left: 8px; }
+/* 2026-10-11 用户（「玩家手册里的文本格式、字体大小和粗细不够直观……规整一下」）：
+   · 法术条目名（生成器打的 h3.entry）= 中文名加粗加大 + 拉丁名小字，条目之间一条淡分隔线；
+   · 元数据行（list.meta）小字变暗、左侧虚线，行内「标签：值」的标签用金色 —— 一眼看得出"这是什么法术"。 */
+.phb-h3.phb-entry { font-size: 16px; font-weight: 700; color: var(--gold-bright); margin: 18px 0 4px 0;
+  padding: 8px 0 0 8px; border-top: 1px solid var(--border-dim); border-left-color: var(--gold); }
+.phb-h3.phb-entry .phb-en { font-size: 11.5px; font-weight: 400; color: var(--text-dim); margin-left: 8px; }
+.phb-p { font-size: 14px; line-height: 1.95; margin: 8px 0; color: var(--text-body); }
+.phb-li { font-size: 13.5px; line-height: 1.8; padding-left: 12px; color: var(--text-body); }
+.phb-list { margin: 6px 0; }
+.phb-list.phb-meta { margin: 2px 0 10px 0; padding-left: 8px; border-left: 1px dashed var(--border-dim); }
+.phb-list.phb-meta .phb-li { font-size: 12.5px; line-height: 1.7; padding-left: 0; color: var(--text-dim); }
+.phb-list.phb-meta .phb-k { color: var(--gold); font-weight: 600; }
+.phb-table { border-collapse: collapse; margin: 8px 0; width: 100%; font-size: 12.5px; }
+.phb-table th, .phb-table td { border: 1px solid var(--border-dim); padding: 4px 8px; text-align: left; vertical-align: top; }
+.phb-table th { background: var(--bg-item); color: var(--gold); font-weight: 600; }
+.phb-table tr.cap td { background: var(--gold-bg); color: var(--gold-bright); font-weight: 600; }
+.db-grid { display: flex; flex-direction: column; gap: 10px; }
+.db-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.db-tools input[type=text] { flex: 1; min-width: 200px; }
+.db-cols { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 12px; align-items: start; }
+.db-list { max-height: calc(100vh - 280px); overflow: auto; }
+.db-rows { max-height: calc(100vh - 340px); overflow: auto; }
+.db-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.db-row:hover { background: var(--bg-hover); }
+.db-row.on { background: var(--gold-bg); }
+.db-row .hint { font-size: 11px; color: var(--text-dim); }
+.db-detail { max-height: calc(100vh - 280px); overflow: auto; }
+.db-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px 0; }
+.db-fields { border-top: 1px dashed var(--border-dim); padding: 8px 0; }
+.db-fields:first-of-type { border-top: none; }
+.db-sub { border-left: 2px solid var(--border-dim); padding-left: 8px; margin: 6px 0; }
+.db-rows-edit { margin: 4px 0 10px 0; }
+.db-rowitem { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dashed var(--border-dim); }
+.db-rowitem label { font-size: 12px; color: var(--text-sub); }
+.db-rowitem input[type=text], .db-rowitem input[type=number] { width: 110px; }
+.db-edit .selrow .ctrl { display: flex; align-items: center; gap: 8px; flex: 1; }
+.db-edit .selrow .ctrl input[type=text], .db-edit .selrow .ctrl textarea { flex: 1; }
+.db-json { width: 100%; font-family: Consolas, monospace; font-size: 12px; line-height: 1.5; }
+
+/* ---- 2026-10-01 用户第 1/2/4/5 条：三栏（来源 / 列表 / 详情）+ 名称与数值的层级 ---- */
+.db-cols3 { display: grid; grid-template-columns: 230px 350px minmax(0, 1fr); gap: 12px; align-items: start; }
+/* 列表一行：徽章 / 名称 / id —— 名称不折行、id 太长就省略号（原来会折成两行，很难扫） */
+.db-row { flex-wrap: nowrap; }
+.db-row .badge { flex: 0 0 auto; white-space: nowrap; }
+/* 2026-10-06 用户：名字吃满剩余宽度（原 flex:0 1 auto ⇒ 行尾的 id 抢走一半，长中文名只剩省略号）；
+   行内不再渲染 id（挪进 title），hint 那条规则留给「📦 移动到…」选择器那几行用 */
+.db-row .db-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-row .hint { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.db-src .hint { white-space: normal; }
+/* ⚠ 来源栏是**导航**：官方与 MOD 是两类东西，视觉上先分家 */
+.db-src { max-height: calc(100vh - 280px); overflow: auto; padding: 8px 6px; }
+.db-src .cardtitle { padding: 0 6px 6px 6px; }
+.db-srcitem { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-body);
+  padding: 5px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.db-srcitem:hover { background: var(--bg-hover); }
+.db-srcitem.on { background: var(--gold-bg); border-color: var(--gold-border); color: var(--gold-bright); }
+.db-srcitem .n { margin-left: auto; font-size: 11px; color: var(--text-dim); }
+.db-srcitem .lock { font-size: 10.5px; color: var(--text-dim); border: 1px solid var(--border-dim); border-radius: 4px; padding: 0 4px; }
+.db-srcgrp { font-size: 11.5px; color: var(--gold); margin: 10px 8px 2px 8px; }
+.db-srcitem.editing { cursor: default; background: var(--bg-item); }
+.db-srcitem.editing input { flex: 1; min-width: 0; font-size: 12px; }
+.db-mini { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 12px; padding: 0 2px; }
+.db-mini:hover { color: var(--gold-bright); }
+.db-mini.danger:hover { color: var(--danger); }
+.db-packline { font-size: 12px; color: var(--text-sub); margin: -4px 0 8px 0; }
+.db-packline b { color: var(--gold-bright); }
+/* 详情标题：名称大一号、金色，与 id/徽章分开 */
+.db-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.db-title-name { font-size: 17px; color: var(--gold-bright); font-weight: 600; }
+/* ★ 用户第 2 条：字段名 与 数值 必须一眼分开（字体 + 颜色 + 间距三层区分） */
+.db-fields .ig-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px;
+  align-items: baseline; padding: 4px 2px; border-bottom: 1px dotted var(--border-dim); }
+.db-fields .ig-row:last-child { border-bottom: none; }
+.db-fields .ig-row b { font-size: 12px; font-weight: 400; color: var(--text-sub); letter-spacing: .02em; }
+.db-fields .ig-row span { font-size: 13px; color: var(--text-main); word-break: break-word; }
+.db-detail-empty { padding: 10px 4px; }
+/* 表单：字段名一列、控件一列（原来是 label 90px + 紧跟控件，长标签会挤在一起） */
+.db-edit .db-row-f { align-items: flex-start; }
+.db-edit .db-row-f > label { width: 190px; color: var(--text-sub); font-size: 12.5px; padding-top: 4px; line-height: 1.5; }
+.db-edit .selrow .ctrl { flex-wrap: wrap; }
+.db-edit .selrow .ctrl input[type=number] { width: 110px; }
+.db-multi { min-width: 260px; min-height: 62px; font-size: 12.5px; }
+.db-tagbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; }
+.db-tagbox input[type=text] { flex: 1; min-width: 160px; }
+.db-tagadd { max-width: 170px; font-size: 12px; }
+.db-chips { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+.db-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--gold-bright);
+  background: var(--gold-bg); border: 1px solid var(--gold-border); border-radius: 10px; padding: 1px 7px; }
+.db-chip .db-x { cursor: pointer; color: var(--text-dim); font-weight: 400; }
+.db-chip .db-x:hover { color: var(--danger); }
+.db-ro { color: var(--gold-bright); font-size: 13px; }
+.db-row .db-name { font-size: 13.5px; color: var(--text-main); font-weight: 600; }
+.db-list .cardtitle, .db-detail .cardtitle { font-size: 13.5px; }
+@media (max-width: 1200px) { .db-cols3 { grid-template-columns: 200px 260px minmax(0, 1fr); } }
+@media (max-width: 900px) { .db-phb, .db-cols, .db-cols3 { grid-template-columns: minmax(0, 1fr); } }
+/* ============================================================
+   手册与数据库【2026-10-06 改版】：只读区（玩家手册 + 官方数据）+ 独立【MOD】导航栏
+   用户第 4 条：「官方内容不能修改 ⇒ 干脆就做成只读，把【📖 玩家手册】和这个【官方法术数据库】放一起……
+   而是改成一个【MOD】导航栏，点开分别就是法术、怪物、物品」
+   ⇒ 两段导航并排：左边 .db-navs > #dbNav（只读区）· 右边 .db-modnav（MOD 区，靠右 + 金边区分）。
+   ============================================================ */
+.db-navs { position: sticky; top: 0; z-index: 3; background: var(--bg-root); padding: 8px 0 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+/* 两个 nav 都退成「内容宽」的胶囊，由 .db-navs 统一吸顶（两个都 sticky 会叠在一起） */
+.db-navs .sw-nav { position: static; top: auto; padding: 4px; background: var(--bg-left); }
+.db-navs .sw-navbtn { flex: 0 0 auto; padding: 7px 14px; }
+/* 【MOD】导航栏：金边 + 紧跟只读区（原来 margin-left:auto 把它甩到屏幕最右，
+   在 1600 宽屏上两段导航中间空出 600px，看着像两块不相干的工具栏） */
+.db-navs .db-modnav { margin-left: 4px; border-color: var(--gold-border); }
+.db-modnav .db-navlbl { font-size: 12.5px; color: var(--gold-bright); letter-spacing: .06em; padding: 0 4px 0 2px; }
+/* 左栏底部那句「官方在哪儿看 / 为什么不能改」的说明 */
+.db-srcnote { padding: 8px 8px 4px 8px; font-size: 11.5px; line-height: 1.7; color: var(--text-dim); }
+
+/* 2026-10-17 转型 M1：数据启动/迁移遮罩 */
+.boot-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(8, 10, 14, .82);
+  display: flex; align-items: center; justify-content: center; padding: 20px; }
+.boot-card { width: min(560px, 94vw); background: #161a21; border: 1px solid var(--line, #2a303b); border-radius: 12px;
+  padding: 22px 24px; box-shadow: 0 18px 60px rgba(0,0,0,.5); }
+.boot-title { color: var(--gold, #d0a24c); font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+.boot-text { color: #c9d1dc; font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
+.boot-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.boot-btn { background: #1b2029; color: #d8dde6; border: 1px solid #2a303b; border-radius: 6px; padding: 7px 14px; cursor: pointer; font: inherit; }
+.boot-btn.primary { border-color: var(--gold, #d0a24c); color: var(--gold, #d0a24c); }
+
+
+/* ============================================================
+   2026-10-17 转型 M0：本机服务状态点 / 横幅 / 传输坞
+   ============================================================ */
+.svc-dot { display: inline-block; margin-left: 8px; font-size: 12px; color: var(--text-dim); cursor: default; }
+.svc-dot.running { color: #7fd18b; }
+.svc-dot.slow { color: #d0a24c; }
+.svc-dot.down, .svc-dot.closed, .svc-dot.readonly { color: #e06c75; }
+/* 2026-10-17 真测前：服务状态 chip + 服务面板 */
+.svc-chip { display: inline-flex; align-items: center; gap: 4px; margin-left: 0; padding: 2px 9px;
+  border: 1px solid var(--border-dim); border-radius: 999px; background: transparent;
+  color: var(--text-dim); font: inherit; font-size: 12px; cursor: pointer; }
+.svc-chip:hover { border-color: var(--gold, #d0a24c); color: var(--text-body); }
+.svc-chip .svc-dot { margin-left: 0; font-size: 11px; }
+.svc-chip.running { color: #7fd18b; border-color: rgba(127, 209, 139, .45); }
+.svc-chip.slow { color: #d0a24c; border-color: rgba(208, 162, 76, .5); }
+.svc-chip.down, .svc-chip.closed, .svc-chip.readonly { color: #e06c75; border-color: rgba(224, 108, 117, .45); }
+.svc-panel { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(0, 0, 0, .62); }
+.svc-card { width: min(620px, 100%); max-height: min(82vh, 640px); overflow: auto; padding: 16px;
+  background: #15171d; border: 1px solid var(--border-dim); border-radius: 12px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .6); color: var(--text-body); }
+.svc-cardhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 15px; }
+.svc-cardhead .svc-state { color: var(--gold, #d0a24c); font-size: 12.5px; }
+.svc-cardhead .svc-x { margin-left: auto; background: transparent; border: 0; color: var(--text-dim);
+  font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.svc-cardhead .svc-x:hover { color: var(--text-body); }
+.svc-panelbody { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; font-size: 12.5px;
+  padding: 10px 0; border-top: 1px solid var(--border-dim); border-bottom: 1px solid var(--border-dim); }
+.svc-panelbody .k { color: var(--text-dim); }
+.svc-panelbody .v { color: var(--text-body); word-break: break-all; }
+.svc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.svc-actions .action:disabled { opacity: .4; cursor: not-allowed; }
+.svc-hint { margin-top: 10px; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+.svc-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 8px 16px 0; padding: 8px 12px; border-radius: 8px;
+  background: rgba(120, 30, 30, .18); border: 1px solid rgba(224, 108, 117, .45);
+  color: var(--text-body); font-size: 12.5px; }
+.svc-banner .svc-txt { flex: 1 1 auto; min-width: 200px; }
+.svc-banner button { flex: 0 0 auto; }
+#xferDock { position: fixed; right: 16px; bottom: 16px; width: 330px; max-width: calc(100vw - 32px);
+  z-index: 9998; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.xfer-row { background: rgba(20, 22, 28, .96); border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--gold); border-radius: 8px; padding: 8px 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35); pointer-events: auto; }
+.xfer-row.ok { border-left-color: #7fd18b; }
+.xfer-row.bad { border-left-color: #e06c75; }
+.xfer-top { display: flex; gap: 8px; font-size: 12.5px; color: var(--text-body); }
+.xfer-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xfer-pct { flex: 0 0 auto; color: var(--gold-bright); }
+.xfer-bar { height: 4px; background: var(--border-dim); border-radius: 2px; margin: 6px 0 4px; overflow: hidden; }
+.xfer-bar > i { display: block; height: 100%; width: 0%; background: var(--gold); transition: width .18s; }
+.xfer-sub { font-size: 11px; color: var(--text-dim); }
+
+
+
+/* W5-16 运行时：SRD 5.1 过滤器 */
+.db-srd-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-sub); white-space: nowrap; cursor: pointer; }
+.db-srd-toggle input { accent-color: var(--gold); }
+
+/* W6-04：图鉴怪物大图（缺图回退 emoji） */
+.db-artwrap { margin: 8px 0 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg-sunken); max-height: 260px; }
+.db-artwrap .art-img { display: block; width: 100%; max-height: 260px; object-fit: contain; }
+.db-artwrap .art-emoji { display: block; text-align: center; font-size: 72px; padding: 16px; }
+
+/* W6-04：法术详情特效预览 */
+.db-fxrow { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; }
+.db-fxstage { position: relative; width: 130px; height: 64px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-sunken); overflow: hidden; }
+.db-fxstage .spell-fx { left: 50% !important; top: 50% !important; }
+.db-fxstage-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-dim); }
+.db-more { padding: 8px 8px 2px; text-align: center; }

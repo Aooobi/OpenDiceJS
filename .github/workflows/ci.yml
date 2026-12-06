@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  hygiene:
+    name: Repo hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Secret scan
+        run: node js/tools/scan-secrets.js
+
+      - name: Forbidden content check
+        run: |
+          node -e "const fs=require('fs');const bad=['dnd参考文件','worlds','data','js/phb.js','js/bestiary','js/monsters-5etools-2014.js','js/items-official.js','js/spells.js','js/db-extra.js','js/data-waterdeep.js','js/spells-bg3.js'];const hit=bad.filter(p=>fs.existsSync(p));if(hit.length){console.error('forbidden:',hit.join(', '));process.exit(1)}console.log('ok: no forbidden content')"
+
+      - name: Required files
+        run: |
+          node -e "const fs=require('fs');const need=['README.md','LICENSE','NOTICE','STATUS.md','GOVERNANCE.md','MAINTAINERS.md','content-packs/srd-2014/manifest.json'];const miss=need.filter(p=>!fs.existsSync(p));if(miss.length){console.error('missing:',miss.join(', '));process.exit(1)}console.log('ok: required files present')"
+
+      # R2 完成后取消注释并补公开树测试
+      # - name: Public build
+      #   run: node js/tools/verify-public.js
